@@ -4,929 +4,265 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<title>Research · Harsh Dhruva</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<title>Research notebook · Harsh Dhruva</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 <style>
-/* Layout: a lab-bench notebook. Fixed instrument rail on the left (sections + live rig status),
-   one view at a time on the right, every view built on a faint 8 mm engineering grid. */
+/* Layout: one narrow reading column, like a paper. Questions are section heads; papers are a numbered reference list under each. */
 :root {
-  --bg: #FAFAF8;
-  --panel: #F2F2EE;
-  --card: #FFFFFF;
-  --line: #E3E3DD;
-  --line-strong: #CFCFC7;
-  --grid: rgba(17,17,16,0.035);
-  --ink: #111110;
-  --ink-soft: #3A3A37;
-  --muted: #6B6B66;
-  --faint: #9C9C95;
-  --accent: #C41230;
-  --accent-soft: rgba(196,18,48,0.07);
+  --bg: #FCFCFA; --card: #FFFFFF; --panel: #F3F3EF; --line: #E6E6E0; --line-strong: #D2D2CA;
+  --ink: #111110; --soft: #3A3A37; --muted: #6E6E68; --faint: #A3A39C;
+  --accent: #C41230; --accent-soft: rgba(196,18,48,0.07);
   --ok: #1F7A4D; --ok-soft: rgba(31,122,77,0.10);
   --warn: #A86A00; --warn-soft: rgba(168,106,0,0.11);
   --bad: #B3261E; --bad-soft: rgba(179,38,30,0.10);
-  --idle: #6B6B66; --idle-soft: rgba(107,107,102,0.10);
-  --p1: #C41230; --p2: #2B6CB0; --p3: #B7791F; --p4: #7B4FB8; --p5: #5F6B63;
+  --q1: #C41230; --q2: #2B6CB0; --q3: #B7791F; --q4: #7B4FB8; --q0: #6B756E;
   --sans: 'Geist', -apple-system, system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --serif: 'Newsreader', Georgia, serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0D0E0F; --panel: #141517; --card: #17181A; --line: #26282B; --line-strong: #34373B;
-  --grid: rgba(236,236,232,0.035);
-  --ink: #ECECE8; --ink-soft: #C9C9C3; --muted: #92928B; --faint: #66665F;
+  --bg: #0E0F10; --card: #16171A; --panel: #141517; --line: #26282B; --line-strong: #35383C;
+  --ink: #ECECE8; --soft: #C6C6C0; --muted: #8F8F88; --faint: #64645E;
   --accent: #FF5468; --accent-soft: rgba(255,84,104,0.10);
-  --ok: #4CC38A; --ok-soft: rgba(76,195,138,0.12);
-  --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12);
-  --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
-  --idle: #92928B; --idle-soft: rgba(146,146,139,0.12);
-  --p1: #FF5468; --p2: #63A4F0; --p3: #E8B04A; --p4: #A98BE8; --p5: #9AA59E;
+  --ok: #4CC38A; --ok-soft: rgba(76,195,138,0.12); --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12); --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
+  --q1: #FF5468; --q2: #63A4F0; --q3: #E8B04A; --q4: #A98BE8; --q0: #9AA59E;
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --bg: #0D0E0F; --panel: #141517; --card: #17181A; --line: #26282B; --line-strong: #34373B;
-  --grid: rgba(236,236,232,0.035);
-  --ink: #ECECE8; --ink-soft: #C9C9C3; --muted: #92928B; --faint: #66665F;
+  --bg: #0E0F10; --card: #16171A; --panel: #141517; --line: #26282B; --line-strong: #35383C;
+  --ink: #ECECE8; --soft: #C6C6C0; --muted: #8F8F88; --faint: #64645E;
   --accent: #FF5468; --accent-soft: rgba(255,84,104,0.10);
-  --ok: #4CC38A; --ok-soft: rgba(76,195,138,0.12);
-  --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12);
-  --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
-  --idle: #92928B; --idle-soft: rgba(146,146,139,0.12);
-  --p1: #FF5468; --p2: #63A4F0; --p3: #E8B04A; --p4: #A98BE8; --p5: #9AA59E;
+  --ok: #4CC38A; --ok-soft: rgba(76,195,138,0.12); --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12); --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
+  --q1: #FF5468; --q2: #63A4F0; --q3: #E8B04A; --q4: #A98BE8; --q0: #9AA59E;
   color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--panel); }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
 a { color: inherit; }
-::selection { background: var(--ink); color: var(--bg); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+[hidden] { display: none !important; }
 
-.shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 48px 96px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.wrap.wide { max-width: 1180px; }
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; justify-content: space-between; gap: 12px; }
+.kicker a { color: var(--muted); text-decoration: none; letter-spacing: .04em; text-transform: none; }
+.kicker a:hover { color: var(--ink); }
+h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.035em; line-height: 1.08; font-weight: 700; text-wrap: balance; }
+h1 em { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -0.01em; }
+.sub { color: var(--muted); max-width: 60ch; margin: 0; }
 
-/* ── rail ── */
-.rail {
-  position: sticky; top: env(safe-area-inset-top, 0px); align-self: start;
-  height: calc(100vh - env(safe-area-inset-top, 0px)); overflow-y: auto;
-  background: var(--panel); border-right: 1px solid var(--line);
-  padding-block: 22px 28px;
-  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px;
-  display: flex; flex-direction: column; gap: 22px;
-}
-.brand { display: flex; gap: 12px; align-items: center; text-decoration: none; }
-.brand-mark { width: 34px; height: 34px; flex: none; }
-.brand-name { font-weight: 700; letter-spacing: -0.02em; font-size: 15px; line-height: 1.2; }
-.brand-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
-.nav-group { display: flex; flex-direction: column; gap: 1px; }
-.nav-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding: 0 10px 6px; }
-.nav-link {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--ink-soft); font-size: 14px;
-}
-.nav-link:hover { background: var(--card); color: var(--ink); }
-.nav-link[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); font-weight: 500; }
-.nav-link .n { font-family: var(--mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.rail-status { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 7px; }
-.rs-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
-.rs-row .lbl { flex: 1; }
-.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
-.theme-btn { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; cursor: pointer; text-align: left; }
-.theme-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+nav.tabs { display: flex; gap: 4px; margin: 28px 0 8px; border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bg); }
+nav.tabs a { text-decoration: none; padding: 10px 12px; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 550; }
+nav.tabs .sp { flex: 1; }
+nav.tabs button { font: inherit; font-size: 12px; color: var(--faint); background: none; border: 0; cursor: pointer; padding: 0 4px; }
+nav.tabs button:hover { color: var(--ink); }
 
-.topbar { display: none; }
-#closeBtn { display: none; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0 6px; }
+.f { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+.f[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 
-/* ── main ── */
-main {
-  min-width: 0;
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
-  padding-block: 40px 96px;
-  padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px));
-}
-.view { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
-.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-h1 { font-size: clamp(30px, 4.2vw, 46px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; margin: 8px 0 0; text-wrap: balance; }
-h1 em, .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
-h2 { font-size: 21px; letter-spacing: -0.02em; font-weight: 650; margin: 0; text-wrap: balance; }
-h3 { font-size: 16px; letter-spacing: -0.01em; font-weight: 600; margin: 0; text-wrap: balance; }
-p { margin: 0; }
-.lede { font-size: 17px; color: var(--ink-soft); max-width: 64ch; margin-top: 14px; }
-.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-.sec-head .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-.section { display: flex; flex-direction: column; gap: 16px; }
-.mono { font-family: var(--mono); }
-.muted { color: var(--muted); }
-.small { font-size: 13px; }
+/* questions + papers */
+.q { margin-top: 34px; }
+.qh { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: baseline; }
+.qid { font-family: var(--mono); font-size: 13px; font-weight: 500; }
+.qt { font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.3; margin: 0; text-wrap: balance; }
+.qnow { grid-column: 2; font-size: 13.5px; color: var(--muted); }
+.qnow b { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); font-weight: 500; margin-right: 6px; }
+ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.ref { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rn { font-family: var(--mono); font-size: 11px; color: var(--faint); padding-top: 3px; }
+.rt { font-weight: 550; line-height: 1.35; }
+.rt a { text-decoration: none; }
+.rt a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.rm { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.rw { font-size: 14px; color: var(--soft); margin-top: 4px; }
+.st { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; white-space: nowrap; align-self: start; margin-top: 1px; }
+.st-toread { color: var(--muted); background: var(--panel); }
+.st-read { color: var(--warn); background: var(--warn-soft); }
+.st-tried { color: var(--ok); background: var(--ok-soft); }
+.add { display: inline-block; margin-top: 40px; font-size: 13.5px; color: var(--muted); text-decoration: none; border-bottom: 1px dashed var(--line-strong); }
+.add:hover { color: var(--ink); border-color: var(--ink); }
 
-/* chips */
-.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
-.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.s-ok { color: var(--ok); background: var(--ok-soft); }
-.s-warn { color: var(--warn); background: var(--warn-soft); }
-.s-bad { color: var(--bad); background: var(--bad-soft); }
-.s-idle { color: var(--idle); background: var(--idle-soft); }
-.s-accent { color: var(--accent); background: var(--accent-soft); }
-.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: currentColor; }
+/* log */
+.log { list-style: none; margin: 24px 0 0; padding: 0; }
+.le { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ld { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.lt { font-weight: 550; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.lr { font-size: 14px; color: var(--soft); margin-top: 3px; }
+.lf { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.lf a { color: var(--soft); }
+.qtag { font-family: var(--mono); font-size: 11px; font-weight: 500; text-decoration: none; }
 
-/* hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px; align-items: end; }
-.statement { border-left: 2px solid var(--accent); padding-left: 16px; margin-top: 20px; max-width: 60ch; color: var(--ink-soft); }
-.statement b { color: var(--ink); font-weight: 600; }
-
-/* servo strip (signature) */
-.strip { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
-.strip-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; gap: 8px; flex-wrap: wrap; }
-.joint { display: grid; grid-template-columns: 92px minmax(0, 1fr) 42px; gap: 10px; align-items: center; font-family: var(--mono); font-size: 11px; }
-.joint .jn { color: var(--ink-soft); }
-.joint .jv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
-.track { position: relative; height: 14px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10.24%); border: 1px solid var(--line); }
-.track .lim { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); }
-.track .pos { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); transform: translateX(-1px); }
-.strip-foot { font-family: var(--mono); font-size: 10px; color: var(--faint); display: flex; justify-content: space-between; }
-
-/* stat row */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-.stat { padding: 14px 16px; border-right: 1px solid var(--line); }
-.stat:last-child { border-right: 0; }
-.stat .v { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.stat .v small { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
-.stat .k { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
-
-/* threads */
-.threads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.thread { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; }
-a.thread:hover { border-color: var(--line-strong); }
-.thread-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.tid { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.06em; }
-.q { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.35; color: var(--ink); }
-.nn { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; font-size: 13.5px; color: var(--ink-soft); }
-.nn dt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
-.nn dd { margin: 0; }
-
-/* thread detail */
-.td { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
-.td-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-.td-side { display: flex; flex-direction: column; gap: 14px; }
-.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.box h3 { font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
-ul.clean { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-ul.clean li { padding-left: 16px; position: relative; color: var(--ink-soft); }
-ul.clean li::before { content: ""; position: absolute; left: 2px; top: 0.68em; width: 6px; height: 1px; background: var(--accent); }
-.metric { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
-.metric:last-child { border-bottom: 0; padding-bottom: 0; }
-.metric .mv { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); text-align: right; }
-
-/* timeline (experiments) */
-.tl { display: flex; flex-direction: column; }
-.tl-item { display: grid; grid-template-columns: 96px 18px minmax(0, 1fr); gap: 0 14px; }
-.tl-date { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 3px; text-align: right; font-variant-numeric: tabular-nums; }
-.tl-axis { position: relative; }
-.tl-axis::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }
-.tl-axis::after { content: ""; position: absolute; left: 4px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--accent); }
-.tl-body { padding-bottom: 26px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.tl-title { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.tl-res { font-size: 14px; color: var(--ink-soft); }
-.tl-res b { color: var(--ink); font-weight: 600; }
-.tl-learn { font-size: 13.5px; color: var(--ink-soft); background: var(--panel); border-radius: 6px; padding: 8px 10px; }
-.tl-learn::before { content: "Learned  "; font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
-
-/* findings */
-.findings { display: flex; flex-direction: column; gap: 12px; }
-.finding { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
-.fid { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 600; padding-top: 2px; }
-.finding .claim { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.finding .ev { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; }
-.finding .so { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
-.finding .so b { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); font-weight: 500; }
-
-/* tables */
-.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th { text-align: left; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
-td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); }
-tr:last-child td { border-bottom: 0; }
-td.nm { color: var(--ink); font-weight: 500; white-space: nowrap; }
-td.num, td.date { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
-
-/* next steps */
-.queue { display: flex; flex-direction: column; gap: 8px; counter-reset: q; }
-.qi { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px 16px; }
-.qi::before { counter-increment: q; content: counter(q, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--faint); padding-top: 2px; }
-.qi .qt { font-weight: 550; }
-.qi .qd { font-size: 13.5px; color: var(--ink-soft); margin-top: 3px; }
-.qi .qd code { font-family: var(--mono); font-size: 12px; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-.qi .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-
-/* library + capture */
-.capture { background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-.capture-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.form-grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-input, select, textarea {
-  font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
-  border: 1px solid var(--line-strong); border-radius: 7px; padding: 8px 10px; width: 100%; min-width: 0;
-}
-textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.row.end { justify-content: flex-end; }
-.btn { font: inherit; font-size: 13.5px; font-weight: 550; border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); }
-.btn:hover { border-color: var(--ink-soft); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn.primary:hover { opacity: 0.88; }
-.btn:disabled { opacity: 0.5; cursor: default; }
-.btn.ghost { border-color: transparent; background: none; color: var(--muted); padding: 6px 8px; }
-.btn.ghost:hover { color: var(--ink); }
-.note { font-size: 12.5px; color: var(--muted); }
-.note.err { color: var(--bad); }
-.filters { display: flex; gap: 6px; flex-wrap: wrap; }
-.fbtn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
-.fbtn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
-.lib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-.li-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.li-kind { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.li h3 a { text-decoration: none; }
-.li h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.li .ins { font-size: 14px; color: var(--ink-soft); }
-.li .act { font-size: 13px; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; }
-.li .act::before { content: "Next step  "; font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
-.li-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-top: auto; }
-.li-foot select { width: auto; font-size: 11px; padding: 3px 6px; font-family: var(--mono); }
-.empty { border: 1px dashed var(--line-strong); border-radius: 10px; padding: 28px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
-
-/* rig */
-.rig { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.unit { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
-.unit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.unit .kind { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.unit p { font-size: 13.5px; color: var(--ink-soft); }
-.unit .spec { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-
-/* glossary */
-.gloss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-.g { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.g dt { font-weight: 600; }
-.g dt span { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 6px; }
-.g dd { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-soft); }
-
-.backlink { font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-decoration: none; }
-.backlink:hover { color: var(--ink); }
-
-/* responsive */
-@media (max-width: 980px) {
-  .hero, .td { grid-template-columns: minmax(0, 1fr); }
-  .rig { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 760px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .rail { display: none; position: fixed; inset: 0; z-index: 40; height: auto; padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-  .rail.open { display: flex; }
-  #closeBtn { display: block; align-self: flex-start; }
-  .topbar {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-    background: var(--panel); border-bottom: 1px solid var(--line);
-    padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  }
-  main { padding-block: 24px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  .threads, .lib, .gloss, .rig { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat:nth-child(2) { border-right: 0; }
-  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .form-grid { grid-template-columns: minmax(0, 1fr); }
-  .tl-item { grid-template-columns: 18px minmax(0, 1fr); }
-  .tl-date { grid-column: 2; text-align: left; padding: 0; }
-  .tl-axis { grid-row: 1 / span 2; grid-column: 1; }
-  .tl-body { grid-column: 2; }
-  .qi { grid-template-columns: 28px minmax(0, 1fr); }
-  .qi .tags { grid-column: 2; justify-content: flex-start; }
-  .finding { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .view { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  @keyframes rise { from { transform: translateY(6px); opacity: 0.6; } to { transform: none; opacity: 1; } }
-}
-
-/* projects + board */
-.view.wide { max-width: 1280px; }
-.ptag { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 550; color: var(--ink); white-space: nowrap; }
-.pdot { width: 9px; height: 9px; border-radius: 3px; flex: none; }
-.pgoal { font-size: 15px; color: var(--ink-soft); }
-.pbar { display: flex; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.pbar span { display: block; height: 100%; }
-.pbar-k { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: -6px; }
-.boardwrap { overflow-x: auto; margin-inline: -4px; padding: 0 4px 6px; }
+/* board */
+.boardwrap { overflow-x: auto; margin-top: 22px; padding-bottom: 6px; }
 .board { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 12px; }
-.kcol { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.kh { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 2px 4px 4px; }
-.kh .n { color: var(--faint); }
-.kcol[data-col="doing"] .kh span:first-child { color: var(--warn); }
-.kcol[data-col="blocked"] .kh span:first-child { color: var(--bad); }
-.kcol[data-col="done"] .kh span:first-child { color: var(--ok); }
-.kcard { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--pc); border-radius: 7px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-.kt { font-size: 14px; font-weight: 550; line-height: 1.35; }
-.kn { font-size: 12.5px; color: var(--ink-soft); line-height: 1.45; }
-.kf { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.kf .ptag { font-size: 11.5px; font-weight: 500; color: var(--muted); }
-.who { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
-.kcol[data-col="done"] .kcard { opacity: .75; }
-.kempty { font-size: 12.5px; color: var(--faint); padding: 4px; }
-.klist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 760px) {
-  .klist { grid-template-columns: minmax(0, 1fr); }
-  .board { grid-template-columns: repeat(4, minmax(240px, 80vw)); }
-}
+.col { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ch { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); padding: 2px 4px 4px; }
+.ch .n { color: var(--faint); }
+.col[data-c="doing"] .ch span:first-child { color: var(--warn); }
+.col[data-c="blocked"] .ch span:first-child { color: var(--bad); }
+.col[data-c="done"] .ch span:first-child { color: var(--ok); }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--qc); border-radius: 7px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
+.card .t { font-size: 14px; font-weight: 550; line-height: 1.35; }
+.card .m { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--faint); gap: 8px; }
+.col[data-c="done"] .card { opacity: .72; }
+.none { font-size: 12.5px; color: var(--faint); padding: 4px; }
 
-/* project hero */
-.phero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-.media { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.media video, .media img { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
-.media figcaption { font-size: 12.5px; color: var(--muted); padding: 9px 12px; }
-.media.none { aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 10px, var(--grid) 10px 11px); }
-.media.none span { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
-.media.none small { color: var(--faint); font-size: 12px; }
-.results { display: flex; flex-direction: column; gap: 10px; }
-.results ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); font-size: 15px; }
-.results ol li::marker { font-family: var(--mono); font-size: 12px; color: var(--accent); }
-.notechips { display: flex; flex-wrap: wrap; gap: 6px; }
-.notechips a { font-size: 12.5px; text-decoration: none; border: 1px solid var(--line-strong); border-radius: 99px; padding: 3px 10px; color: var(--ink-soft); background: var(--card); }
-.notechips a:hover { border-color: var(--ink); color: var(--ink); }
-
-/* notes */
-.notes { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; }
-.nindex { display: flex; flex-direction: column; gap: 1px; position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); }
-.nidx { font: inherit; font-size: 13.5px; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 10px; color: var(--ink-soft); cursor: pointer; }
-.nidx:hover { background: var(--card); color: var(--ink); }
-.nidx.on { background: var(--card); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
-.panes { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x proximity; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-height: 420px; }
-.pane { flex: 0 0 min(460px, 100%); padding: 22px 24px 28px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; scroll-snap-align: start; min-width: 0; }
-.pane:last-child { border-right: 0; }
-.pane:not(:last-child) { background: var(--panel); }
-.pane-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.pane-top .pclose { margin-left: auto; font-size: 18px; line-height: 1; }
-.pane h2 { font-size: 22px; }
-.pane p { color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
-.nlink { font: inherit; color: var(--ink); background: var(--accent-soft); border: 0; border-bottom: 1px solid var(--accent); padding: 0 3px; border-radius: 3px 3px 0 0; cursor: pointer; }
-.nlink:hover, .nlink.open { background: var(--accent); color: var(--bg); }
-.bl { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
-.bl .nav-label { width: 100%; }
-
-/* weekly */
-.week { display: flex; flex-direction: column; gap: 16px; }
-.week-h { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
-.week-sum { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.4; color: var(--ink); max-width: 60ch; margin-top: 6px; }
-.week-n { display: flex; gap: 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-.week-n b { font-family: var(--sans); font-size: 20px; color: var(--ink); font-weight: 650; margin-right: 4px; }
-.week-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-
-@media (max-width: 980px) { .phero { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) {
-  .notes { grid-template-columns: minmax(0, 1fr); }
-  .nindex { position: static; flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; }
-  .nidx { white-space: nowrap; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; }
-  .panes { flex-direction: column; overflow-x: visible; }
-  .pane { flex-basis: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .week-grid { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 620px) {
+  .wrap { padding-block: 28px 72px; }
+  .ref { grid-template-columns: 26px minmax(0, 1fr); }
+  .ref .st { grid-column: 2; justify-self: start; margin-top: 6px; }
+  .qh { grid-template-columns: 26px minmax(0, 1fr); }
+  .qt { font-size: 19px; }
+  .le { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-columns: repeat(4, minmax(230px, 78vw)); }
 }
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="topbar">
-    <a class="brand" href="#overview">
-      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="33" rx="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M8 26 L14 17 L22 13 L26 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="26" r="2.5" fill="var(--accent)"/><circle cx="14" cy="17" r="2" fill="currentColor"/><circle cx="22" cy="13" r="2" fill="currentColor"/></svg>
-      <div><div class="brand-name">XLE Research</div></div>
-    </a>
-    <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="rail">Menu</button>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <div class="kicker"><span>Research · XLeRobot home lab</span><a href="../index.html">dhruvah.github.io</a></div>
+    <h1>Four questions about a <em>low-cost</em> home robot.</h1>
+    <p class="sub">What I'm trying to find out, the papers behind each question, and what happened when I tried it on the robot.</p>
   </header>
-
-  <aside class="rail" id="rail">
-    <a class="brand" href="#overview">
-      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="33" rx="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M8 26 L14 17 L22 13 L26 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="26" r="2.5" fill="var(--accent)"/><circle cx="14" cy="17" r="2" fill="currentColor"/><circle cx="22" cy="13" r="2" fill="currentColor"/></svg>
-      <div>
-        <div class="brand-name">XLE Research</div>
-        <div class="brand-sub">Harsh Dhruva · home lab</div>
-      </div>
-    </a>
-    <button class="btn" id="closeBtn" type="button">Close menu</button>
-    <nav id="nav"></nav>
-    <div class="rail-status" id="railStatus"></div>
-    <div class="rail-foot">
-      <button class="theme-btn" id="themeBtn" type="button">Theme: system</button>
-      <span>Unlisted notebook · updated 1 Dec 2026</span>
-    </div>
-  </aside>
-
+  <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
 </div>
 
 <script>
-/* ───────────────────────── content ─────────────────────────
-   Edit here. Projects own cards on the board; the board drives each project's progress. */
-
-const PROJECTS = [
-  {
-    id: "align", name: "Sim-to-real alignment", color: "var(--p1)", priority: 1,
-    media: { img: "../assets/media/home-lab/xle-pointcloud.jpg", cap: "A point cloud from the robot's cameras, built with a guessed lens. Calibration replaces the guess." },
-    results: ["Front lens measured: f = 557 px, where the twin assumed about 313.", "Held-out reprojection error 0.43 px across 12 new views.", "Centimetre model errors explained the Xbox run's wrong presses."],
-    goal: "Make the MuJoCo twin agree with the real robot: every camera and the gripper within 1 cm.",
-    why: "Everything else inherits the twin's error. The Xbox run pressed the wrong button because the model and camera disagreed by centimetres.",
-    success: [["Reprojection error", "< 2 px"], ["Gripper to target", "< 10 mm"], ["Front lens RMS", "0.31 px, done"]],
-    questions: ["Can front's lens values seed the other cameras? They are the same model.", "Is the wrist_flex drift backlash, load or calibration?"],
-    decisions: [["30 Nov", "Installed the 557 px front fit: lowest held-out error of three."], ["30 Nov", "Switched to OpenCV's interactive calibration tool."]],
-  },
-  {
-    id: "nav", name: "Home navigation", color: "var(--p2)", priority: 2,
-    media: null,
-    results: ["The wheels and head don't answer on any servo bus, so the base can't move yet."],
-    goal: "Map the house and patrol it with ROS 2 Nav2 on the wheeled base.",
-    why: "Moving between rooms is what turns a desk robot into a home robot.",
-    success: [["1 m square, return error", "< 10 cm"], ["STOP halts the wheels", "< 0.5 s"]],
-    questions: ["Build the Nav2 sim ourselves, or use the dimos nav backends?", "Which 2D lidar: RPLIDAR C1 or LD19?"],
-    decisions: [["13 Nov", "xle-home stays the only program on the servo ports; ROS talks to it through a bridge."]],
-  },
-  {
-    id: "manip", name: "Manipulation", color: "var(--p3)", priority: 3,
-    media: { video: "../assets/media/home-lab/xbox-first-menu.mp4", poster: "../assets/media/home-lab/xbox-first-menu-poster.jpg", cap: "00:52, the first time the arm moved the Xbox menu (3 of 4 pushes)." },
-    results: ["First real menu move from an overnight, unattended run.", "A later 8/8 score was a false positive: the arm pressed buttons, not the stick.", "Calibration, not control, was the bottleneck."],
-    goal: "Go from scripted arm moves to a learned policy that does a useful household task.",
-    why: "Scripted routines broke as soon as the controller moved. Learned policies are how the field gets robustness.",
-    success: [["Find + reach above, sim", "tbd"], ["Find + reach above, real", "tbd"]],
-    questions: ["Leader-arm teleop + ACT, or a pretrained SO-101 policy on a remote GPU?", "What's a better success signal than the TV camera?"],
-    decisions: [["26 Nov", "Upgraded to LeRobot 0.7.0 for its policy server and new servo bus."]],
-  },
-  {
-    id: "world", name: "World model", color: "var(--p4)", priority: 4,
-    media: null,
-    results: ["Reading stage: scoping what the paper needs that we don't have."],
-    goal: "Train a 3D world model of our room and train policies inside it.",
-    why: "Inspired by arXiv 2611.04492, which already shows SO-101 arms.",
-    success: [],
-    questions: ["Are the weights released?", "Monocular + learned depth, or buy stereo cameras?"],
-    decisions: [["19 Nov", "Parked USD scenes until a layered house map needs them."]],
-  },
-  {
-    id: "platform", name: "Platform", color: "var(--p5)", priority: 5,
-    media: { img: "../assets/media/home-lab/xle-algorithms.jpg", cap: "The robot dashboard's Algorithms tab." },
-    results: ["Stable base: LeRobot 0.7.0, tests green, safety review fixes deployed."],
-    goal: "Keep the robot service, dashboard, twin and safety rules stable to build on.",
-    why: "Every project runs on it.",
-    success: [["Tests", "green before every push"]],
-    questions: [],
-    decisions: [["24 Nov", "Motion only with Harsh present; STOP is always allowed."], ["17 Nov", "Deferred a server attendance switch; existing limits stay."]],
-  },
+/* ── data. status: toread · read · tried ── */
+const QS = [
+  { id: "Q1", c: "var(--q1)", t: "Can a cheap arm's digital twin match reality to within a centimetre?", now: "Front camera calibrated (f = 557 px). Wrist camera next." },
+  { id: "Q2", c: "var(--q2)", t: "Can it map the house and patrol it with off-the-shelf navigation?", now: "Blocked: the wheels don't answer." },
+  { id: "Q3", c: "var(--q3)", t: "What's the shortest path from scripted moves to a useful learned policy?", now: "Choosing the first task: find an object, reach above it." },
+  { id: "Q4", c: "var(--q4)", t: "Can a learned 3D world model of our room train policies that work for real?", now: "Reading." },
 ];
 
-/* columns: todo · doing · blocked · done.  who: Harsh · Claude · both */
+const PAPERS = [
+  { q: "Q1", s: "tried", t: "Interactive camera calibration", a: "OpenCV docs", y: "", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", w: "The tool that finally got the front lens to converge." },
+  { q: "Q1", s: "toread", t: "A flexible new technique for camera calibration", a: "Zhang", y: "2000", v: "TPAMI", url: "https://doi.org/10.1109/34.888718", w: "The method behind every board-based lens calibration." },
+  { q: "Q1", s: "toread", t: "A new technique for fully autonomous and efficient 3D robotics hand/eye calibration", a: "Tsai, Lenz", y: "1989", v: "T-RA", url: "https://doi.org/10.1109/70.34770", w: "Classic hand-eye solver; next step for the wrist camera." },
+  { q: "Q1", s: "toread", t: "Robot sensor calibration: solving AX = XB on the Euclidean group", a: "Park, Martin", y: "1994", v: "T-RA", url: "https://doi.org/10.1109/70.326576", w: "The cleaner formulation of the same hand-eye problem." },
+  { q: "Q1", s: "toread", t: "Automatic generation and detection of highly reliable fiducial markers under occlusion", a: "Garrido-Jurado et al.", y: "2014", v: "Pattern Recognition", url: "https://doi.org/10.1016/j.patcog.2014.01.005", w: "ArUco markers, the dots on our ChArUco board." },
+  { q: "Q1", s: "toread", t: "MuJoCo: A physics engine for model-based control", a: "Todorov, Erez, Tassa", y: "2012", v: "IROS", url: "https://doi.org/10.1109/IROS.2012.6386109", w: "The simulator our twin runs on." },
+  { q: "Q1", s: "toread", t: "Domain randomization for transferring deep neural networks from simulation to the real world", a: "Tobin et al.", y: "2017", v: "IROS", url: "https://arxiv.org/abs/1703.06907", w: "The other way to close the sim-to-real gap: vary the sim instead of matching it." },
+
+  { q: "Q2", s: "toread", t: "The Marathon 2: A Navigation System", a: "Macenski et al.", y: "2020", v: "IROS", url: "https://arxiv.org/abs/2003.00368", w: "The Nav2 paper." },
+  { q: "Q2", s: "toread", t: "SLAM Toolbox: SLAM for the dynamic world", a: "Macenski, Jambrecic", y: "2021", v: "JOSS", url: "https://doi.org/10.21105/joss.02783", w: "Builds the house map from a 2D lidar." },
+  { q: "Q2", s: "toread", t: "Monte Carlo localization: efficient position estimation for mobile robots", a: "Fox, Burgard, Dellaert, Thrun", y: "1999", v: "AAAI", url: "", w: "AMCL: localising inside a saved map." },
+
+  { q: "Q3", s: "tried", t: "Learning fine-grained bimanual manipulation with low-cost hardware", a: "Zhao, Kumar, Levine, Finn", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2304.13705", w: "ACT. Trained it on the pen task.", tried: "../projects/home-desk-cleanup.html" },
+  { q: "Q3", s: "tried", t: "Diffusion Policy: visuomotor policy learning via action diffusion", a: "Chi et al.", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2303.04137", w: "Compared against ACT on the pen task.", tried: "../projects/home-desk-cleanup.html" },
+  { q: "Q3", s: "tried", t: "SmolVLA: a vision-language-action model for affordable and efficient robotics", a: "Shukor et al.", y: "2025", v: "arXiv", url: "https://arxiv.org/abs/2506.01844", w: "Small VLA built for SO-101 class arms. Tried on the pen task.", tried: "../projects/home-desk-cleanup.html" },
+  { q: "Q3", s: "tried", t: "LeRobot 0.7.0", a: "Hugging Face", y: "2026", v: "release", url: "https://github.com/huggingface/lerobot", w: "Upgraded. Its policy server runs a policy on a remote GPU." },
+  { q: "Q3", s: "toread", t: "π0: a vision-language-action flow model for general robot control", a: "Black et al.", y: "2024", v: "arXiv", url: "https://arxiv.org/abs/2410.24164", w: "Where generalist policies are heading." },
+
+  { q: "Q4", s: "toread", t: "Hybrid particle-voxel dynamics for multimodal 3D world simulation", a: "Wang et al.", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2611.04492", w: "Trains SO-101 policies inside a learned 3D world model. The inspiration for Q4." },
+  { q: "Q4", s: "toread", t: "3D Gaussian Splatting for real-time radiance field rendering", a: "Kerbl et al.", y: "2023", v: "SIGGRAPH", url: "https://arxiv.org/abs/2308.04079", w: "The scene representation that world model builds on." },
+  { q: "Q4", s: "toread", t: "World Models", a: "Ha, Schmidhuber", y: "2018", v: "arXiv", url: "https://arxiv.org/abs/1803.10122", w: "The original idea: learn a model, train inside it." },
+];
+
+const LOG = [
+  { d: "2026-11-30", q: "Q1", t: "Front lens calibration", r: "f = 557 px, error 0.31 px. The twin had guessed 313.", from: "Interactive camera calibration" },
+  { d: "2026-11-26", q: "Q3", t: "Upgraded to LeRobot 0.7.0", r: "New servo bus reads both arms.", from: "LeRobot 0.7.0" },
+  { d: "2026-11-24", q: "", t: "Safety review fixes", r: "Motion now needs me present; sim runs are verified, not assumed." },
+  { d: "2026-11-13", q: "Q3", t: "Xbox thumbstick, overnight", r: "First menu move at 00:52. A later 8/8 was fake: the arm pressed buttons. Cause: calibration.", link: "../projects/home-xbox-overnight.html" },
+  { d: "2026-11-12", q: "Q2", t: "Servo bus survey", r: "Only the arms answer. Wheels and head are silent." },
+  { d: "2026-11-05", q: "Q1", t: "First move + digital twin", r: "Live MuJoCo mirror in the dashboard.", from: "MuJoCo: A physics engine for model-based control" },
+];
+
+const COLS = [["todo", "To do"], ["doing", "Doing"], ["blocked", "Blocked"], ["done", "Done"]];
 const CARDS = [
-  { p: "align", col: "doing", t: "Wrist camera calibration + hand-eye", note: "Guide the limp left arm through ~20 poses over the taped board. Read-only.", who: "both" },
-  { p: "align", col: "blocked", t: "Free USB bandwidth for the wrist camera", note: "Move overhead_top off laptop port 5 and re-aim it (points at the ceiling).", who: "Harsh" },
-  { p: "align", col: "todo", t: "Whole-body alignment", note: "Planned arm poses, then fit and install. Needs an attended session.", who: "both" },
-  { p: "align", col: "todo", t: "Overhead camera lenses", note: "Same model as front; seed from its values.", who: "both" },
-  { p: "align", col: "todo", t: "Jaw detector on GL renders", note: "Detector misses the jaw in MuJoCo GL frames.", who: "Claude" },
-  { p: "align", col: "done", t: "Front camera lens calibration", note: "f = 557 px, RMS 0.31 px, held-out 0.43 px.", who: "both", date: "2026-11-30" },
-  { p: "align", col: "done", t: "Digital twin in the dashboard", note: "Live MuJoCo mirror, ghost pose then Go.", who: "Claude", date: "2026-11-05" },
-
-  { p: "nav", col: "blocked", t: "Wheel servo wiring and power", note: "IDs 7 to 9 don't answer. Then re-run the bus survey.", who: "Harsh" },
-  { p: "nav", col: "todo", t: "Nav2 in sim", note: "Drivable base, simulated lidar, Nav2 + slam_toolbox, bridge to the robot API.", who: "Claude" },
-  { p: "nav", col: "todo", t: "Pick a 2D lidar", note: "About $70 to $100.", who: "Harsh" },
-  { p: "nav", col: "done", t: "Servo bus survey", note: "Only IDs 1 to 6 answer on every board.", who: "Claude", date: "2026-11-12" },
-
-  { p: "manip", col: "todo", t: "Pick the first goal", note: "Proposed: find an object and reach above it, sim then real.", who: "Harsh" },
-  { p: "manip", col: "todo", t: "Find + reach above, in sim", note: "Seeded, scored sim scenes.", who: "Claude" },
-  { p: "manip", col: "todo", t: "Leader-arm teleop + recording", note: "Reconnect board3, mirror onto a follower, record datasets.", who: "both" },
-  { p: "manip", col: "done", t: "Xbox thumbstick overnight run", note: "First menu move at 00:52; showed calibration is the bottleneck.", who: "Claude", date: "2026-11-13" },
-
-  { p: "world", col: "todo", t: "Read and scope the world-model paper", note: "List what we'd need: 3D observations, datasets, GPU.", who: "Harsh" },
-
-  { p: "platform", col: "doing", t: "Research notebook", note: "This page.", who: "both" },
-  { p: "platform", col: "blocked", t: "NVIDIA driver on the laptop", note: "Needs sudo on the robot.", who: "Harsh" },
-  { p: "platform", col: "done", t: "LeRobot 0.7.0 upgrade", note: "New servo bus reads both arms.", who: "Claude", date: "2026-11-26" },
-  { p: "platform", col: "done", t: "Safety review fixes", note: "Sim detection, clearance checks, motion hook.", who: "Claude", date: "2026-11-24" },
-  { p: "platform", col: "done", t: "Tailscale + camera remap", note: "USB hub moved ports; cameras remapped.", who: "both", date: "2026-11-30" },
-];
-
-const COLS = [["todo", "To do"], ["doing", "In progress"], ["blocked", "Blocked"], ["done", "Done"]];
-
-const EXPERIMENTS = [
-  { date: "2026-11-30", p: "align", title: "Front camera lens calibration", result: "OpenCV interactive calibration with an 8×6 ChArUco board (26 mm squares). Converged once the board was tilted: <b>f = 557.3 px, RMS 0.31 px</b>.", learned: "Tilted views pin down focal length. The twin's guess (about 313 px) was badly off." },
-  { date: "2026-11-26", p: "platform", title: "Upgrade to LeRobot 0.7.0", result: "Servo access moved to the new SerialMotorsBus; both follower boards read correctly on the real robot.", learned: "Check register tables against the real servo before trusting a driver swap." },
-  { date: "2026-11-24", p: "platform", title: "Safety review and hook hardening", result: "Sim runs are identified by asking the service, approach paths are clearance-checked before the first command, and the motion hook blocks chained launches.", learned: "A URL can't tell sim from hardware on the robot itself." },
-  { date: "2026-11-13", p: "manip", title: "Xbox thumbstick, overnight", result: "First real menu move at 00:52 (<b>3 of 4 pushes</b>). A later 8/8 was a false positive: touches landed 2.6 to 3.8 cm above the stick.", learned: "One success signal can lie. The root cause was calibration." },
-  { date: "2026-11-12", p: "nav", title: "Servo bus survey", result: "Read-only scan of IDs 1 to 20 on every board: <b>only 1 to 6 answer</b>.", learned: "Arms answer on the same bus, so the wheels are likely unpowered or disconnected." },
-  { date: "2026-11-10", p: "align", title: "Robot eyes", result: "Detection, depth and point clouds in the dashboard.", learned: "Point clouds used a guessed lens, so 3D numbers needed calibration first." },
-  { date: "2026-11-05", p: "align", title: "First move and a digital twin", result: "First gripper move, plus a live MuJoCo mirror in the dashboard.", learned: "Wrist roll direction in the twin was still unconfirmed." },
-  { date: "2026-11-04", p: "platform", title: "See it remotely", result: "Cameras, servo health and host stats over Tailscale.", learned: "Everything later builds on one service owning the boards." },
-];
-
-const RIG = [
-  { kind: "Arm", name: "Left follower", st: ["s-ok", "online"], p: "6 × STS3215, position mode. Joint ranges captured.", spec: "board 5B14115335 · 12.2 V" },
-  { kind: "Arm", name: "Right follower", st: ["s-ok", "online"], p: "6 × STS3215. Elbow reads 3024, just past its 3022 limit.", spec: "board 5B14032551 · 12.1 V" },
-  { kind: "Arm", name: "Leader (SO-101)", st: ["s-idle", "unplugged"], p: "For teleop and dataset recording later.", spec: "board3 · 7.2 V" },
-  { kind: "Base", name: "Wheels", st: ["s-bad", "not answering"], p: "IDs 7 to 9 expected on the right bus.", spec: "blocks navigation" },
-  { kind: "Head", name: "Pan / tilt", st: ["s-bad", "not answering"], p: "IDs 7 and 8 expected on the left bus.", spec: "wiring or power" },
-  { kind: "Camera", name: "front", st: ["s-ok", "calibrated"], p: "f = 557 px, RMS 0.31 px.", spec: "640×480" },
-  { kind: "Camera", name: "left_wrist", st: ["s-warn", "no bandwidth"], p: "Shares laptop port 5 with two other cameras.", spec: "usb 5.3.4.4" },
-  { kind: "Camera", name: "overhead_top", st: ["s-warn", "knocked"], p: "Points at the ceiling.", spec: "usb 5.2" },
-  { kind: "Camera", name: "overhead_side", st: ["s-ok", "online"], p: "Not yet calibrated.", spec: "rot 90" },
-  { kind: "Camera", name: "tv", st: ["s-ok", "online"], p: "Can't read the screen in daylight.", spec: "rot 180" },
-  { kind: "Compute", name: "MSI GS66 laptop", st: ["s-warn", "GPU idle"], p: "RTX 2070 Super Max-Q, no driver loaded.", spec: "Ubuntu 24.04 · Tailscale" },
-  { kind: "Software", name: "xle-home", st: ["s-ok", "stable"], p: "Robot service, dashboard, MuJoCo twin, sim service.", spec: "LeRobot 0.7.0" },
-];
-
-const LIB = [
-  { kind: "post", title: "OpenCV interactive camera calibration", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", p: "align", insight: "Live feedback on coverage makes lens calibration converge; tilted board views pin down the focal length.", action: "Reuse it for the wrist and overhead cameras.", created: "2026-11-30" },
-  { kind: "repo", title: "LeRobot 0.7.0 release", url: "https://github.com/huggingface/lerobot", p: "manip", insight: "A policy server runs inference on a remote GPU and streams actions to the robot.", action: "Run a pretrained SO-101 policy through it on a cloud GPU, in sim first.", created: "2026-11-26" },
-  { kind: "paper", title: "Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation", url: "https://arxiv.org/abs/2611.04492", p: "world", insight: "An action-conditioned 3D world model that trains policies transferring to real SO-101 arms.", action: "List what it needs that we lack.", created: "2026-11-14" },
-];
-/* Evergreen notes. Link with [[id]] or [[id|label]]. */
-const NOTES = [
-  { id: "intrinsics", t: "Camera intrinsics", p: ["align"], body: [
-    "The lens model: focal length in pixels, the optical centre, and distortion. It belongs to the lens, not the mount, so it is measured once per camera.",
-    "Front camera: f = 557 px, centre (276, 241), k1 = -0.36. Found from [[charuco|ChArUco board]] views and checked with [[reprojection|reprojection error]].",
-    "Face-on views can't separate focal length from distance; tilted views can. That is why the first attempts didn't converge.",
-    "Moving or bumping the camera doesn't change this. It changes the [[extrinsics]]." ] },
-  { id: "extrinsics", t: "Camera extrinsics", p: ["align"], body: [
-    "Where a camera sits and points relative to the robot. It changes whenever the camera moves, as overhead_top did when its mount was knocked.",
-    "For a wrist camera it comes from [[hand-eye|hand-eye calibration]]. For a fixed camera, from a board the camera sees while the arm's [[fk|forward kinematics]] says where the board is.",
-    "Unlike [[intrinsics]], this part is automated in our pipeline." ] },
-  { id: "hand-eye", t: "Hand-eye calibration", p: ["align"], body: [
-    "Solving for the fixed transform between the gripper and the camera bolted to it. Move the arm through many poses while the camera watches a board that never moves; each pair of motions constrains the unknown transform (the classic AX = XB problem).",
-    "It needs rotation variety across poses. About 20 well-spread poses is typical.",
-    "Ours is read-only: the arm is limp and Harsh guides it by hand, so no motion permissions are needed. Uses the [[charuco|ChArUco board]] and the arm's [[fk|forward kinematics]]." ] },
-  { id: "charuco", t: "ChArUco board", p: ["align"], body: [
-    "A chessboard with ArUco markers in the white squares. Each corner can be identified even when part of the board is hidden or out of frame.",
-    "Ours: 8 × 6 squares, 26 mm, marker ratio 0.7, dictionary 5×5_100. Measure printed squares with calipers, because printers rescale.",
-    "Used for [[intrinsics]] and [[hand-eye]]." ] },
-  { id: "reprojection", t: "Reprojection error", p: ["align"], body: [
-    "Project a known 3D point through the camera model and measure how far, in pixels, it lands from where it was actually seen.",
-    "The RMS on the fitting views flatters the model. Error on held-out views is the honest number: 0.43 px median for our front fit, against 0.49 and 0.45 px for two alternatives.",
-    "Target for the project: under 2 px. See [[intrinsics]]." ] },
-  { id: "twin", t: "Digital twin", p: ["align", "manip"], body: [
-    "A MuJoCo model of the robot that mirrors the real joints live and lets us rehearse moves before running them.",
-    "It is only as good as its [[intrinsics]], [[extrinsics]] and joint zeros. Ours assumed a 313 px focal length; the real lens is 557 px, so every projection from the twin was off.",
-    "Planning uses its [[fk|kinematics]]." ] },
-  { id: "fk", t: "Forward and inverse kinematics", p: ["align", "manip"], body: [
-    "Forward: joint angles to gripper pose. Inverse: the gripper pose you want to the joint angles that reach it.",
-    "Small errors in link lengths or joint zeros grow into centimetres at the gripper. That is how the [[success-signal|Xbox false positive]] happened.",
-    "STS3215 servos report 4096 ticks per turn, about 0.088° each." ] },
-  { id: "success-signal", t: "One success signal can lie", p: ["manip"], body: [
-    "The Xbox run scored 8 of 8 menu changes on the TV, yet the arm touched down 2.6 to 3.8 cm above the stick and pressed face buttons. The TV can't tell a stick from a button.",
-    "Rule: pair the outcome signal with a direct check of where contact happened.",
-    "Root cause was model error; see [[fk|kinematics]] and [[twin|digital twin]]." ] },
-  { id: "stale-data", t: "Every reading needs an age", p: ["platform"], body: [
-    "Several safety bugs had one shape: the last good value kept being served after its source died. Camera frames after a disconnect, a link shown as live, a silent arm board reading as \u201csafe\u201d.",
-    "Rule: attach a timestamp to every reading, and report unknown as unknown." ] },
-  { id: "nav2", t: "Nav2", p: ["nav"], body: [
-    "The standard ROS 2 navigation stack: global and local planners, a controller, and recovery behaviours.",
-    "It needs velocity commands out (cmd_vel), wheel odometry in, and a map: slam_toolbox builds one from a 2D lidar, and AMCL localises in it.",
-    "Here, a bridge node turns cmd_vel into xle-home base motion, so the service stays the only program on the servo ports." ] },
-  { id: "policy-server", t: "Policy server", p: ["manip"], body: [
-    "New in LeRobot 0.7: the policy runs on a remote GPU and streams actions to the robot.",
-    "It lets a laptop with no working GPU driver run large models. The cost is network latency on every action chunk; see [[act]]." ] },
-  { id: "act", t: "ACT", p: ["manip"], body: [
-    "Action Chunking with Transformers: an imitation-learning policy that predicts a short sequence of actions at a time, which smooths motion and reduces compounding errors.",
-    "Trained from teleoperated demonstrations. Could run through the [[policy-server|policy server]]." ] },
-];
-
-const WEEKS = [
-  { start: "2026-11-24", end: "2026-11-30",
-    summary: "Stabilised the platform and measured the first real camera lens. Calibration is now the critical path for both alignment and manipulation.",
-    blocked: ["The wrist camera can't stream until a camera moves off the shared USB port.", "The base is still dead: wheel wiring and power."],
-    next: ["Move overhead_top and re-aim it.", "Wrist camera calibration and hand-eye, about 20 guided poses.", "Pick the first manipulation goal."] },
+  { q: "Q1", c: "doing", t: "Wrist camera calibration + hand-eye", who: "both" },
+  { q: "Q1", c: "blocked", t: "Move overhead_top off the shared USB port", who: "Harsh" },
+  { q: "Q1", c: "todo", t: "Whole-body alignment", who: "both" },
+  { q: "Q1", c: "todo", t: "Overhead camera lenses", who: "both" },
+  { q: "Q1", c: "done", t: "Front camera lens calibration", who: "both" },
+  { q: "Q2", c: "blocked", t: "Wheel servo wiring and power", who: "Harsh" },
+  { q: "Q2", c: "todo", t: "Nav2 in sim", who: "Claude" },
+  { q: "Q2", c: "todo", t: "Pick a 2D lidar", who: "Harsh" },
+  { q: "Q3", c: "todo", t: "Pick the first task", who: "Harsh" },
+  { q: "Q3", c: "todo", t: "Find + reach above, in sim", who: "Claude" },
+  { q: "Q3", c: "done", t: "LeRobot 0.7.0 upgrade", who: "Claude" },
+  { q: "Q4", c: "todo", t: "Read the world-model paper", who: "Harsh" },
+  { q: "", c: "blocked", t: "NVIDIA driver on the laptop", who: "Harsh" },
+  { q: "", c: "done", t: "Safety review fixes", who: "Claude" },
 ];
 
 const INBOX = "https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX";
 
-const LEFT_ARM = [
-  ["shoulder_pan", 2186, 1187, 3299], ["shoulder_lift", 2262, 839, 3291], ["elbow_flex", 2195, 832, 3110],
-  ["wrist_flex", 2622, 849, 3283], ["wrist_roll", 861, 111, 3983], ["gripper", 1390, 1251, 2843],
-];
-
-/* ───────────────────────── helpers ───────────────────────── */
+/* ── render ── */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const chip = ([cls, txt]) => `<span class="chip ${cls}">${esc(txt)}</span>`;
-const fmtDate = iso => { const d = new Date(iso + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-const proj = id => PROJECTS.find(p => p.id === id);
-const pageHead = (eyebrow, title, lede) => `<header><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</header>`;
-const secHead = (title, meta) => `<div class="sec-head"><h2>${title}</h2>${meta ? `<span class="meta">${meta}</span>` : ""}</div>`;
-const ptag = p => `<span class="ptag"><span class="pdot" style="background:${p.color}"></span>${esc(p.name)}</span>`;
+const qc = id => (QS.find(q => q.id === id) || { c: "var(--q0)" }).c;
+const SL = { toread: "to read", read: "read", tried: "tried" };
+const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+let pf = "all";
 
-function stats(pid) {
-  const cs = CARDS.filter(c => c.p === pid);
-  const n = k => cs.filter(c => c.col === k).length;
-  return { total: cs.length, done: n("done"), doing: n("doing"), blocked: n("blocked"), todo: n("todo") };
-}
-function status(pid) {
-  const s = stats(pid);
-  if (s.doing) return ["s-warn", "in progress"];
-  if (s.blocked) return ["s-bad", "blocked"];
-  if (s.todo) return ["s-idle", s.done ? "queued" : "not started"];
-  return ["s-ok", "done"];
-}
-function bar(pid) {
-  const s = stats(pid), w = k => s.total ? (s[k] / s.total * 100).toFixed(1) : 0;
-  return `<div class="pbar" role="img" aria-label="${s.done} of ${s.total} tasks done">
-    <span style="width:${w("done")}%;background:var(--ok)"></span><span style="width:${w("doing")}%;background:var(--warn)"></span><span style="width:${w("blocked")}%;background:var(--bad)"></span>
-  </div><div class="pbar-k"><span>${s.done} of ${s.total} done</span><span>${s.blocked ? `${s.blocked} blocked` : ""}</span></div>`;
+function papers() {
+  let n = 0;
+  return `<div class="filters" id="pf">${[["all", "All"], ["toread", "To read"], ["read", "Read"], ["tried", "Tried on robot"]].map(([k, l]) => `<button type="button" class="f" data-f="${k}" aria-pressed="${pf === k}">${l}</button>`).join("")}</div>` +
+  QS.map(q => {
+    const ps = PAPERS.filter(p => p.q === q.id && (pf === "all" || p.s === pf));
+    return `<section class="q">
+      <div class="qh"><span class="qid" style="color:${q.c}">${q.id}</span><h2 class="qt">${esc(q.t)}</h2><p class="qnow"><b>Now</b>${esc(q.now)}</p></div>
+      ${ps.length ? `<ol class="refs">${ps.map(p => `<li class="ref">
+        <span class="rn">[${++n}]</span>
+        <div><div class="rt">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t)}</div>
+          <div class="rm">${esc(p.a)}${p.y ? ` · ${esc(p.y)}` : ""}${p.v ? ` · ${esc(p.v)}` : ""}</div>
+          <div class="rw">${esc(p.w)}${p.tried ? ` <a href="${esc(p.tried)}">See the experiment</a>` : ""}</div></div>
+        <span class="st st-${p.s}">${SL[p.s]}</span></li>`).join("")}</ol>` : `<p class="none" style="margin-top:10px">Nothing here with this filter.</p>`}
+    </section>`;
+  }).join("") + `<a class="add" href="${INBOX}" target="_blank" rel="noopener">Add a paper or video to the inbox ↗</a>`;
 }
 
-/* ───────────────────────── views ───────────────────────── */
-function servoStrip() {
-  const rows = LEFT_ARM.map(([n, v, lo, hi]) => `
-    <div class="joint"><span class="jn">${n}</span>
-      <div class="track" role="img" aria-label="${n} at ${v} ticks, limits ${lo} to ${hi}">
-        <span class="lim" style="left:${lo / 40.96}%;width:${(hi - lo) / 40.96}%"></span>
-        <span class="pos" style="left:${v / 40.96}%"></span>
-      </div><span class="jv">${v}</span></div>`).join("");
-  return `<div class="strip">
-    <div class="strip-head"><span>LEFT ARM · JOINT POSITIONS</span><span>survey 12 Nov</span></div>
-    ${rows}
-    <div class="strip-foot"><span>0</span><span>STS3215 ticks · shaded = soft limits</span><span>4095</span></div>
-  </div>`;
+function log() {
+  return `<ul class="log">${LOG.map(e => `<li class="le"><span class="ld">${fmt(e.d)}</span><div>
+    <div class="lt">${e.link ? `<a href="${e.link}">${esc(e.t)}</a>` : esc(e.t)}${e.q ? `<span class="qtag" style="color:${qc(e.q)}">${e.q}</span>` : `<span class="qtag" style="color:var(--q0)">platform</span>`}</div>
+    <div class="lr">${esc(e.r)}</div>
+    ${e.from ? `<div class="lf">From: <a href="#papers">${esc(e.from)}</a></div>` : ""}</div></li>`).join("")}</ul>`;
 }
 
-function projectCard(p) {
-  const doing = CARDS.filter(c => c.p === p.id && c.col === "doing")[0] || CARDS.filter(c => c.p === p.id && c.col === "blocked")[0] || CARDS.filter(c => c.p === p.id && c.col === "todo")[0];
-  return `<a class="thread" href="#p-${p.id}">
-    <div class="thread-top">${ptag(p)}${chip(status(p.id))}</div>
-    <p class="pgoal">${esc(p.goal)}</p>
-    ${bar(p.id)}
-    ${doing ? `<p class="small muted"><span class="mono" style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase">${COLS.find(c => c[0] === doing.col)[1]}</span> · ${esc(doing.t)}</p>` : ""}
-  </a>`;
-}
-
-function kcard(c, showProject = true) {
-  const p = proj(c.p);
-  return `<div class="kcard" style="--pc:${p.color}">
-    <div class="kt">${esc(c.t)}</div>
-    ${c.note ? `<p class="kn">${esc(c.note)}</p>` : ""}
-    <div class="kf">${showProject ? ptag(p) : "<span></span>"}<span class="who">${c.date ? fmtDate(c.date) + " · " : ""}${esc(c.who)}</span></div>
-  </div>`;
-}
-
-let boardFilter = "all";
-function boardHTML(cards, showProject = true) {
+function board() {
   return `<div class="boardwrap"><div class="board">${COLS.map(([k, l]) => {
-    const cs = cards.filter(c => c.col === k);
-    return `<section class="kcol" data-col="${k}"><div class="kh"><span>${l}</span><span class="n">${cs.length}</span></div>
-      ${cs.length ? cs.map(c => kcard(c, showProject)).join("") : `<p class="kempty">Nothing here</p>`}</section>`;
+    const cs = CARDS.filter(c => c.c === k);
+    return `<section class="col" data-c="${k}"><div class="ch"><span>${l}</span><span class="n">${cs.length}</span></div>
+      ${cs.length ? cs.map(c => `<div class="card" style="--qc:${qc(c.q)}"><div class="t">${esc(c.t)}</div><div class="m"><span>${c.q || "platform"}</span><span>${esc(c.who)}</span></div></div>`).join("") : `<p class="none">Nothing here</p>`}</section>`;
   }).join("")}</div></div>`;
 }
 
-const V = {};
-V.overview = () => {
-  const active = CARDS.filter(c => c.col === "doing" || c.col === "blocked");
-  return `
-  <section class="hero">
-    <div>
-      <div class="eyebrow">Research notebook · XLeRobot home lab</div>
-      <h1>Teaching a low-cost robot to be <em>useful</em> at home.</h1>
-      <p class="statement">Five projects, one robot. Each project has a goal, a board of tasks, and a log of what every experiment taught me.</p>
-    </div>
-    ${servoStrip()}
-  </section>
-  <section class="section">
-    ${secHead("Projects", `<a class="backlink" href="#projects">All projects</a>`)}
-    <div class="threads">${PROJECTS.map(projectCard).join("")}</div>
-  </section>
-  <section class="section">
-    ${secHead("This week", `<a class="backlink" href="#weekly">Lab meeting notes</a>`)}
-    <p class="week-sum" style="max-width:70ch">${esc(WEEKS[0].summary)}</p>
-  </section>
-  <section class="section">
-    ${secHead("In progress and blocked", `<a class="backlink" href="#board">Open the board</a>`)}
-    <div class="klist">${active.map(c => kcard(c)).join("")}</div>
-  </section>
-  <section class="section">
-    ${secHead("Latest experiments", `<a class="backlink" href="#log">Full log</a>`)}
-    <div class="tl">${EXPERIMENTS.slice(0, 3).map(tlItem).join("")}</div>
-  </section>`;
-};
-
-V.projects = () => `
-  ${pageHead("Projects", "What I'm working on", "In priority order. Progress comes from each project's tasks on the board.")}
-  <div class="threads">${PROJECTS.map(projectCard).join("")}</div>`;
-
-function heroMedia(m) {
-  if (!m) return `<div class="media none"><span>No video yet</span><small>The first result clip goes here.</small></div>`;
-  const el = m.video
-    ? `<video src="${m.video}" poster="${m.poster}" preload="none" controls muted loop playsinline></video>`
-    : `<img src="${m.img}" alt="${esc(m.cap)}" loading="lazy">`;
-  return `<figure class="media">${el}<figcaption>${esc(m.cap)}</figcaption></figure>`;
-}
-
-function projectView(p) {
-  const exps = EXPERIMENTS.filter(e => e.p === p.id);
-  const lib = LIB.filter(l => l.p === p.id);
-  const notes = NOTES.filter(n => n.p.includes(p.id));
-  return `
-  <a class="backlink" href="#projects">← All projects</a>
-  ${pageHead(`Project ${p.priority} · ${chip(status(p.id))}`, esc(p.name), esc(p.goal))}
-  <section class="phero">
-    ${heroMedia(p.media)}
-    <div class="results"><div class="nav-label" style="padding:0">Key results</div>
-      <ol>${p.results.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
-      ${notes.length ? `<div class="nav-label" style="padding:8px 0 0">Notes</div><div class="notechips">${notes.map(n => `<a href="#note-${n.id}">${esc(n.t)}</a>`).join("")}</div>` : ""}
-    </div>
-  </section>
-  <div class="section">${secHead("Tasks", `${stats(p.id).done} of ${stats(p.id).total} done`)}${boardHTML(CARDS.filter(c => c.p === p.id), false)}</div>
-  <div class="td">
-    <div class="td-main">
-      ${exps.length ? "" : `<p class="muted">No experiments logged for this project yet.</p>`}
-      ${exps.length ? `<div class="section">${secHead("Experiment log", "")}<div class="tl">${exps.map(tlItem).join("")}</div></div>` : ""}
-    </div>
-    <aside class="td-side">
-      <div class="box"><h3>Why</h3><p>${esc(p.why)}</p></div>
-      ${p.success.length ? `<div class="box"><h3>Done when</h3>${p.success.map(([k, v]) => `<div class="metric"><span>${esc(k)}</span><span class="mv">${esc(v)}</span></div>`).join("")}</div>` : ""}
-      ${p.questions.length ? `<div class="box"><h3>Open questions</h3><ul class="clean">${p.questions.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>` : ""}
-      ${p.decisions.length ? `<div class="box"><h3>Decisions</h3>${p.decisions.map(([d, t]) => `<div class="metric"><span>${esc(t)}</span><span class="mv">${esc(d)}</span></div>`).join("")}</div>` : ""}
-      ${lib.length ? `<div class="box"><h3>Reading</h3><ul class="clean">${lib.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a></li>`).join("")}</ul></div>` : ""}
-    </aside>
-  </div>`;
-}
-
-V.board = () => `
-  ${pageHead("Board", "Every task, every project", "")}
-  <div class="filters" id="bfilters">${[["all", "All projects"], ...PROJECTS.map(p => [p.id, p.name])].map(([k, l]) => `<button type="button" class="fbtn" data-f="${k}" aria-pressed="${boardFilter === k}">${esc(l)}</button>`).join("")}</div>
-  <div id="boardMount">${boardHTML(CARDS.filter(c => boardFilter === "all" || c.p === boardFilter))}</div>`;
-
-function tlItem(e) {
-  const p = proj(e.p);
-  return `<div class="tl-item">
-    <div class="tl-date">${fmtDate(e.date)}</div><div class="tl-axis"></div>
-    <div class="tl-body">
-      <div class="tl-title"><h3>${esc(e.title)}</h3><a href="#p-${p.id}" style="text-decoration:none">${ptag(p)}</a></div>
-      <p class="tl-res">${e.result}</p>
-      <p class="tl-learn">${esc(e.learned)}</p>
-    </div></div>`;
-}
-V.log = () => `
-  ${pageHead("Experiment log", "What I tried, what happened", "Newest first. Every entry ends with what it taught me.")}
-  <div class="tl">${EXPERIMENTS.map(tlItem).join("")}</div>`;
-
-V.library = () => `
-  ${pageHead("Library", "Things I watched and read", "The link, the one insight, and the next step it suggests.")}
-  <a class="capture" href="${INBOX}" target="_blank" rel="noopener" style="text-decoration:none">
-    <div class="capture-head"><h2>Capture something new ↗</h2><span class="note">Opens the private inbox on claude.ai</span></div>
-  </a>
-  <div class="lib">${LIB.map(it => { const p = proj(it.p); return `<article class="li">
-    <div class="li-top"><span class="li-kind">${esc(it.kind)}</span>${ptag(p)}</div>
-    <h3><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a></h3>
-    <p class="ins">${esc(it.insight)}</p>
-    ${it.action ? `<p class="act">${esc(it.action)}</p>` : ""}
-    <div class="li-foot"><span>${fmtDate(it.created)}</span></div></article>`; }).join("")}</div>`;
-
-/* notes: stacked panes */
-let stack = [];
-const noteBy = id => NOTES.find(n => n.id === id);
-function linkify(text, depth) {
-  return esc(text).replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, id, label) => {
-    const n = noteBy(id); if (!n) return esc(label || id);
-    const open = stack.includes(id);
-    return `<button type="button" class="nlink${open ? " open" : ""}" data-note="${id}" data-depth="${depth}">${label || esc(n.t)}</button>`;
-  });
-}
-function backlinks(id) { return NOTES.filter(n => n.id !== id && n.body.some(b => b.includes("[[" + id))); }
-function paneHTML(id, i) {
-  const n = noteBy(id);
-  const bl = backlinks(id);
-  return `<article class="pane" data-i="${i}">
-    <div class="pane-top">${n.p.map(pid => `<a href="#p-${pid}" style="text-decoration:none">${ptag(proj(pid))}</a>`).join("")}
-      ${i > 0 ? `<button type="button" class="btn ghost pclose" data-close="${i}" aria-label="Close note">×</button>` : ""}</div>
-    <h2>${esc(n.t)}</h2>
-    ${n.body.map(b => `<p>${linkify(b, i)}</p>`).join("")}
-    ${bl.length ? `<div class="bl"><div class="nav-label" style="padding:0 0 6px">Linked from</div>${bl.map(b => `<button type="button" class="nlink" data-note="${b.id}" data-depth="${i}">${esc(b.t)}</button>`).join("")}</div>` : ""}
-  </article>`;
-}
-V.notes = () => `
-  ${pageHead("Notes", "What I understand so far", "One idea per note, written in my own words and linked together. Click a link to open it alongside.")}
-  <div class="notes">
-    <nav class="nindex" aria-label="All notes">${NOTES.map(n => `<button type="button" class="nidx${stack[0] === n.id ? " on" : ""}" data-root="${n.id}">${esc(n.t)}</button>`).join("")}</nav>
-    <div class="panes" id="panes">${stack.map(paneHTML).join("")}</div>
-  </div>`;
-function wireNotes() {
-  const root = document.querySelector(".notes"); if (!root) return;
-  const redraw = () => {
-    root.querySelector("#panes").innerHTML = stack.map(paneHTML).join("");
-    root.querySelectorAll(".nidx").forEach(b => b.classList.toggle("on", b.dataset.root === stack[0]));
-    const panes = root.querySelector("#panes");
-    panes.scrollTo({ left: panes.scrollWidth, behavior: "smooth" });
-    const last = panes.lastElementChild;
-    if (last && window.matchMedia("(max-width: 760px)").matches) last.scrollIntoView({ block: "start" });
-  };
-  root.addEventListener("click", e => {
-    const r = e.target.closest("[data-root]"), l = e.target.closest("[data-note]"), c = e.target.closest("[data-close]");
-    if (r) { stack = [r.dataset.root]; redraw(); }
-    else if (l) { const d = +l.dataset.depth; stack = stack.slice(0, d + 1).filter(x => x !== l.dataset.note); stack.push(l.dataset.note); redraw(); }
-    else if (c) { stack = stack.slice(0, +c.dataset.close); redraw(); }
-  });
-}
-
-/* weekly lab meeting */
-const inWeek = (d, w) => d && d >= w.start && d <= w.end;
-V.weekly = () => `
-  ${pageHead("Weekly", "Lab meeting notes", "What moved, what I learned, what's stuck, and the plan. One entry per week.")}
-  ${WEEKS.map(w => {
-    const shipped = CARDS.filter(c => c.col === "done" && inWeek(c.date, w));
-    const exps = EXPERIMENTS.filter(e => inWeek(e.date, w));
-    return `<article class="week">
-      <header class="week-h"><div><div class="eyebrow">Week of ${fmtDate(w.start)}</div><p class="week-sum">${esc(w.summary)}</p></div>
-        <div class="week-n"><span><b>${shipped.length}</b> shipped</span><span><b>${exps.length}</b> experiments</span><span><b>${w.blocked.length}</b> blocked</span></div></header>
-      <div class="week-grid">
-        <div class="box"><h3>Shipped</h3><ul class="clean">${shipped.map(c => `<li>${esc(c.t)} <span class="muted small">· ${esc(proj(c.p).name)}</span></li>`).join("")}</ul></div>
-        <div class="box"><h3>Learned</h3><ul class="clean">${exps.map(e => `<li>${esc(e.learned)}</li>`).join("")}</ul></div>
-        <div class="box"><h3>Blocked</h3><ul class="clean">${w.blocked.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>
-        <div class="box"><h3>Next week</h3><ul class="clean">${w.next.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>
-      </div></article>`;
-  }).join("")}`;
-
-V.rig = () => `
-  ${pageHead("The rig", "Hardware status", "What was last measured, not what it should be.")}
-  <div class="rig">${RIG.map(u => `<div class="unit">
-    <div class="unit-top"><span class="kind">${esc(u.kind)}</span>${chip(u.st)}</div>
-    <h3>${esc(u.name)}</h3><p>${esc(u.p)}</p><span class="spec">${esc(u.spec)}</span></div>`).join("")}</div>`;
-
-/* ───────────────────────── shell ───────────────────────── */
-const NAV = [["overview", "Overview"], ["projects", "Projects", PROJECTS.length], ["board", "Board", CARDS.filter(c => c.col !== "done").length], ["weekly", "Weekly", WEEKS.length], ["notes", "Notes", NOTES.length], ["log", "Experiment log", EXPERIMENTS.length], ["library", "Library", LIB.length], ["rig", "The rig"]];
-
-function renderNav(active) {
-  document.getElementById("nav").innerHTML = `<div class="nav-group">${NAV.map(([h, l, n]) => {
-    const cur = active === h || (h === "projects" && active.startsWith("p-"));
-    return `<a class="nav-link" href="#${h}" ${cur ? 'aria-current="page"' : ""}><span>${l}</span>${n != null ? `<span class="n">${n}</span>` : ""}</a>`;
-  }).join("")}</div>
-  <div class="nav-group"><div class="nav-label" style="padding-top:14px">Projects</div>${PROJECTS.map(p =>
-    `<a class="nav-link" href="#p-${p.id}" ${active === "p-" + p.id ? 'aria-current="page"' : ""}><span class="ptag" style="font-size:13.5px"><span class="pdot" style="background:${p.color}"></span>${esc(p.name)}</span><span class="n">${stats(p.id).done}/${stats(p.id).total}</span></a>`).join("")}</div>`;
-  document.getElementById("railStatus").innerHTML = `<div class="nav-label" style="padding:0 0 2px">Rig status</div>` +
-    [["Arms", "s-ok", "2 / 3"], ["Cameras", "s-warn", "3 / 5"], ["Base", "s-bad", "down"], ["GPU", "s-warn", "no driver"]]
-      .map(([l, c, v]) => `<div class="rs-row"><span class="dot ${c}" style="background:currentColor"></span><span class="lbl">${l}</span><span class="mono small muted">${v}</span></div>`).join("");
-}
-
-function route() {
-  let h = (location.hash || "").slice(1);
-  const p = h.startsWith("p-") ? proj(h.slice(2)) : null;
-  if (h.startsWith("note-") && noteBy(h.slice(5))) { stack = [h.slice(5)]; h = "notes"; }
-  if (h === "notes" && !stack.length) stack = [NOTES[0].id];
-  if (!p && !V[h]) h = "overview";
-  document.getElementById("main").innerHTML = `<div class="view${h === "board" || h === "notes" || p ? " wide" : ""}">${p ? projectView(p) : V[h]()}</div>`;
-  renderNav(p ? "p-" + p.id : h);
-  wireNotes();
-  const bf = document.getElementById("bfilters");
-  if (bf) bf.addEventListener("click", e => {
-    const b = e.target.closest("[data-f]"); if (!b) return;
-    boardFilter = b.dataset.f;
-    bf.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.f === boardFilter)));
-    document.getElementById("boardMount").innerHTML = boardHTML(CARDS.filter(c => boardFilter === "all" || c.p === boardFilter));
-  });
-  document.getElementById("rail").classList.remove("open");
-  document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
-  window.scrollTo(0, 0);
-}
-
-/* theme */
+const VIEWS = { papers, log, board };
+const LABELS = [["papers", "Papers"], ["log", "Log"], ["board", "Board"]];
 const THEMES = ["system", "light", "dark"];
 let theme = "system";
 try { theme = localStorage.getItem("xle-theme") || "system"; } catch {}
+
+function route() {
+  let h = location.hash.slice(1);
+  if (!VIEWS[h]) h = "papers";
+  document.getElementById("tabs").innerHTML = LABELS.map(([k, l]) => `<a href="#${k}" ${k === h ? 'aria-current="page"' : ""}>${l}</a>`).join("") +
+    `<span class="sp"></span><button type="button" id="th">${theme}</button>`;
+  document.getElementById("wrap").classList.toggle("wide", h === "board");
+  document.getElementById("main").innerHTML = VIEWS[h]();
+  document.getElementById("th").onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem("xle-theme", theme); } catch {} applyTheme(); route(); };
+  const f = document.getElementById("pf");
+  if (f) f.onclick = e => { const b = e.target.closest("[data-f]"); if (b) { pf = b.dataset.f; route(); } };
+}
 function applyTheme() {
   if (theme === "system") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme", theme);
-  document.getElementById("themeBtn").textContent = "Theme: " + theme;
 }
-document.getElementById("themeBtn").addEventListener("click", () => {
-  theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
-  try { localStorage.setItem("xle-theme", theme); } catch {}
-  applyTheme();
-});
-document.getElementById("menuBtn").addEventListener("click", () => {
-  const r = document.getElementById("rail"); const open = r.classList.toggle("open");
-  document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
-});
-document.getElementById("closeBtn").addEventListener("click", () => {
-  document.getElementById("rail").classList.remove("open");
-  document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
-});
-document.getElementById("rail").addEventListener("click", e => {
-  if (e.target.closest(".nav-link, .brand")) document.getElementById("rail").classList.remove("open");
-});
 applyTheme();
 window.addEventListener("hashchange", route);
 route();
 </script>
-
 </body>
 </html>
