@@ -25,7 +25,7 @@
 
     const footerHTML = `
 <footer class="site-footer">
-    © 2026 Harsh Dhruva · <a href="mailto:hdhruva@alumni.cmu.edu">hdhruva@alumni.cmu.edu</a>
+    <a href="${basePath}lab-x7q3/" class="footer-door" aria-label="Copyright" style="color:inherit;text-decoration:none;cursor:text">©</a> 2026 Harsh Dhruva · <a href="mailto:hdhruva@alumni.cmu.edu">hdhruva@alumni.cmu.edu</a>
 </footer>`;
 
     const headerMount = document.getElementById('site-header');
