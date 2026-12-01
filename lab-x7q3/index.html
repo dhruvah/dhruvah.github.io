@@ -351,6 +351,58 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
   .klist { grid-template-columns: minmax(0, 1fr); }
   .board { grid-template-columns: repeat(4, minmax(240px, 80vw)); }
 }
+
+/* project hero */
+.phero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.media { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.media video, .media img { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.media figcaption { font-size: 12.5px; color: var(--muted); padding: 9px 12px; }
+.media.none { aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 10px, var(--grid) 10px 11px); }
+.media.none span { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.media.none small { color: var(--faint); font-size: 12px; }
+.results { display: flex; flex-direction: column; gap: 10px; }
+.results ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); font-size: 15px; }
+.results ol li::marker { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.notechips { display: flex; flex-wrap: wrap; gap: 6px; }
+.notechips a { font-size: 12.5px; text-decoration: none; border: 1px solid var(--line-strong); border-radius: 99px; padding: 3px 10px; color: var(--ink-soft); background: var(--card); }
+.notechips a:hover { border-color: var(--ink); color: var(--ink); }
+
+/* notes */
+.notes { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; }
+.nindex { display: flex; flex-direction: column; gap: 1px; position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); }
+.nidx { font: inherit; font-size: 13.5px; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 10px; color: var(--ink-soft); cursor: pointer; }
+.nidx:hover { background: var(--card); color: var(--ink); }
+.nidx.on { background: var(--card); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
+.panes { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x proximity; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-height: 420px; }
+.pane { flex: 0 0 min(460px, 100%); padding: 22px 24px 28px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; scroll-snap-align: start; min-width: 0; }
+.pane:last-child { border-right: 0; }
+.pane:not(:last-child) { background: var(--panel); }
+.pane-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pane-top .pclose { margin-left: auto; font-size: 18px; line-height: 1; }
+.pane h2 { font-size: 22px; }
+.pane p { color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
+.nlink { font: inherit; color: var(--ink); background: var(--accent-soft); border: 0; border-bottom: 1px solid var(--accent); padding: 0 3px; border-radius: 3px 3px 0 0; cursor: pointer; }
+.nlink:hover, .nlink.open { background: var(--accent); color: var(--bg); }
+.bl { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.bl .nav-label { width: 100%; }
+
+/* weekly */
+.week { display: flex; flex-direction: column; gap: 16px; }
+.week-h { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.week-sum { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.4; color: var(--ink); max-width: 60ch; margin-top: 6px; }
+.week-n { display: flex; gap: 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.week-n b { font-family: var(--sans); font-size: 20px; color: var(--ink); font-weight: 650; margin-right: 4px; }
+.week-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+@media (max-width: 980px) { .phero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .notes { grid-template-columns: minmax(0, 1fr); }
+  .nindex { position: static; flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; }
+  .nidx { white-space: nowrap; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 12.5px; }
+  .panes { flex-direction: column; overflow-x: visible; }
+  .pane { flex-basis: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .week-grid { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -390,6 +442,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 const PROJECTS = [
   {
     id: "align", name: "Sim-to-real alignment", color: "var(--p1)", priority: 1,
+    media: { img: "../assets/media/home-lab/xle-pointcloud.jpg", cap: "A point cloud from the robot's cameras, built with a guessed lens. Calibration replaces the guess." },
+    results: ["Front lens measured: f = 557 px, where the twin assumed about 313.", "Held-out reprojection error 0.43 px across 12 new views.", "Centimetre model errors explained the Xbox run's wrong presses."],
     goal: "Make the MuJoCo twin agree with the real robot: every camera and the gripper within 1 cm.",
     why: "Everything else inherits the twin's error. The Xbox run pressed the wrong button because the model and camera disagreed by centimetres.",
     success: [["Reprojection error", "< 2 px"], ["Gripper to target", "< 10 mm"], ["Front lens RMS", "0.31 px, done"]],
@@ -398,6 +452,8 @@ const PROJECTS = [
   },
   {
     id: "nav", name: "Home navigation", color: "var(--p2)", priority: 2,
+    media: null,
+    results: ["The wheels and head don't answer on any servo bus, so the base can't move yet."],
     goal: "Map the house and patrol it with ROS 2 Nav2 on the wheeled base.",
     why: "Moving between rooms is what turns a desk robot into a home robot.",
     success: [["1 m square, return error", "< 10 cm"], ["STOP halts the wheels", "< 0.5 s"]],
@@ -406,6 +462,8 @@ const PROJECTS = [
   },
   {
     id: "manip", name: "Manipulation", color: "var(--p3)", priority: 3,
+    media: { video: "../assets/media/home-lab/xbox-first-menu.mp4", poster: "../assets/media/home-lab/xbox-first-menu-poster.jpg", cap: "00:52, the first time the arm moved the Xbox menu (3 of 4 pushes)." },
+    results: ["First real menu move from an overnight, unattended run.", "A later 8/8 score was a false positive: the arm pressed buttons, not the stick.", "Calibration, not control, was the bottleneck."],
     goal: "Go from scripted arm moves to a learned policy that does a useful household task.",
     why: "Scripted routines broke as soon as the controller moved. Learned policies are how the field gets robustness.",
     success: [["Find + reach above, sim", "tbd"], ["Find + reach above, real", "tbd"]],
@@ -414,6 +472,8 @@ const PROJECTS = [
   },
   {
     id: "world", name: "World model", color: "var(--p4)", priority: 4,
+    media: null,
+    results: ["Reading stage: scoping what the paper needs that we don't have."],
     goal: "Train a 3D world model of our room and train policies inside it.",
     why: "Inspired by arXiv 2611.04492, which already shows SO-101 arms.",
     success: [],
@@ -422,6 +482,8 @@ const PROJECTS = [
   },
   {
     id: "platform", name: "Platform", color: "var(--p5)", priority: 5,
+    media: { img: "../assets/media/home-lab/xle-algorithms.jpg", cap: "The robot dashboard's Algorithms tab." },
+    results: ["Stable base: LeRobot 0.7.0, tests green, safety review fixes deployed."],
     goal: "Keep the robot service, dashboard, twin and safety rules stable to build on.",
     why: "Every project runs on it.",
     success: [["Tests", "green before every push"]],
@@ -492,6 +554,63 @@ const LIB = [
   { kind: "repo", title: "LeRobot 0.7.0 release", url: "https://github.com/huggingface/lerobot", p: "manip", insight: "A policy server runs inference on a remote GPU and streams actions to the robot.", action: "Run a pretrained SO-101 policy through it on a cloud GPU, in sim first.", created: "2026-11-26" },
   { kind: "paper", title: "Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation", url: "https://arxiv.org/abs/2611.04492", p: "world", insight: "An action-conditioned 3D world model that trains policies transferring to real SO-101 arms.", action: "List what it needs that we lack.", created: "2026-11-14" },
 ];
+/* Evergreen notes. Link with [[id]] or [[id|label]]. */
+const NOTES = [
+  { id: "intrinsics", t: "Camera intrinsics", p: ["align"], body: [
+    "The lens model: focal length in pixels, the optical centre, and distortion. It belongs to the lens, not the mount, so it is measured once per camera.",
+    "Front camera: f = 557 px, centre (276, 241), k1 = -0.36. Found from [[charuco|ChArUco board]] views and checked with [[reprojection|reprojection error]].",
+    "Face-on views can't separate focal length from distance; tilted views can. That is why the first attempts didn't converge.",
+    "Moving or bumping the camera doesn't change this. It changes the [[extrinsics]]." ] },
+  { id: "extrinsics", t: "Camera extrinsics", p: ["align"], body: [
+    "Where a camera sits and points relative to the robot. It changes whenever the camera moves, as overhead_top did when its mount was knocked.",
+    "For a wrist camera it comes from [[hand-eye|hand-eye calibration]]. For a fixed camera, from a board the camera sees while the arm's [[fk|forward kinematics]] says where the board is.",
+    "Unlike [[intrinsics]], this part is automated in our pipeline." ] },
+  { id: "hand-eye", t: "Hand-eye calibration", p: ["align"], body: [
+    "Solving for the fixed transform between the gripper and the camera bolted to it. Move the arm through many poses while the camera watches a board that never moves; each pair of motions constrains the unknown transform (the classic AX = XB problem).",
+    "It needs rotation variety across poses. About 20 well-spread poses is typical.",
+    "Ours is read-only: the arm is limp and Harsh guides it by hand, so no motion permissions are needed. Uses the [[charuco|ChArUco board]] and the arm's [[fk|forward kinematics]]." ] },
+  { id: "charuco", t: "ChArUco board", p: ["align"], body: [
+    "A chessboard with ArUco markers in the white squares. Each corner can be identified even when part of the board is hidden or out of frame.",
+    "Ours: 8 × 6 squares, 26 mm, marker ratio 0.7, dictionary 5×5_100. Measure printed squares with calipers, because printers rescale.",
+    "Used for [[intrinsics]] and [[hand-eye]]." ] },
+  { id: "reprojection", t: "Reprojection error", p: ["align"], body: [
+    "Project a known 3D point through the camera model and measure how far, in pixels, it lands from where it was actually seen.",
+    "The RMS on the fitting views flatters the model. Error on held-out views is the honest number: 0.43 px median for our front fit, against 0.49 and 0.45 px for two alternatives.",
+    "Target for the project: under 2 px. See [[intrinsics]]." ] },
+  { id: "twin", t: "Digital twin", p: ["align", "manip"], body: [
+    "A MuJoCo model of the robot that mirrors the real joints live and lets us rehearse moves before running them.",
+    "It is only as good as its [[intrinsics]], [[extrinsics]] and joint zeros. Ours assumed a 313 px focal length; the real lens is 557 px, so every projection from the twin was off.",
+    "Planning uses its [[fk|kinematics]]." ] },
+  { id: "fk", t: "Forward and inverse kinematics", p: ["align", "manip"], body: [
+    "Forward: joint angles to gripper pose. Inverse: the gripper pose you want to the joint angles that reach it.",
+    "Small errors in link lengths or joint zeros grow into centimetres at the gripper. That is how the [[success-signal|Xbox false positive]] happened.",
+    "STS3215 servos report 4096 ticks per turn, about 0.088° each." ] },
+  { id: "success-signal", t: "One success signal can lie", p: ["manip"], body: [
+    "The Xbox run scored 8 of 8 menu changes on the TV, yet the arm touched down 2.6 to 3.8 cm above the stick and pressed face buttons. The TV can't tell a stick from a button.",
+    "Rule: pair the outcome signal with a direct check of where contact happened.",
+    "Root cause was model error; see [[fk|kinematics]] and [[twin|digital twin]]." ] },
+  { id: "stale-data", t: "Every reading needs an age", p: ["platform"], body: [
+    "Several safety bugs had one shape: the last good value kept being served after its source died. Camera frames after a disconnect, a link shown as live, a silent arm board reading as \u201csafe\u201d.",
+    "Rule: attach a timestamp to every reading, and report unknown as unknown." ] },
+  { id: "nav2", t: "Nav2", p: ["nav"], body: [
+    "The standard ROS 2 navigation stack: global and local planners, a controller, and recovery behaviours.",
+    "It needs velocity commands out (cmd_vel), wheel odometry in, and a map: slam_toolbox builds one from a 2D lidar, and AMCL localises in it.",
+    "Here, a bridge node turns cmd_vel into xle-home base motion, so the service stays the only program on the servo ports." ] },
+  { id: "policy-server", t: "Policy server", p: ["manip"], body: [
+    "New in LeRobot 0.7: the policy runs on a remote GPU and streams actions to the robot.",
+    "It lets a laptop with no working GPU driver run large models. The cost is network latency on every action chunk; see [[act]]." ] },
+  { id: "act", t: "ACT", p: ["manip"], body: [
+    "Action Chunking with Transformers: an imitation-learning policy that predicts a short sequence of actions at a time, which smooths motion and reduces compounding errors.",
+    "Trained from teleoperated demonstrations. Could run through the [[policy-server|policy server]]." ] },
+];
+
+const WEEKS = [
+  { start: "2026-11-24", end: "2026-11-30",
+    summary: "Stabilised the platform and measured the first real camera lens. Calibration is now the critical path for both alignment and manipulation.",
+    blocked: ["The wrist camera can't stream until a camera moves off the shared USB port.", "The base is still dead: wheel wiring and power."],
+    next: ["Move overhead_top and re-aim it.", "Wrist camera calibration and hand-eye, about 20 guided poses.", "Pick the first manipulation goal."] },
+];
+
 const INBOX = "https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX";
 
 const LEFT_ARM = [
@@ -587,6 +706,10 @@ V.overview = () => {
     <div class="threads">${PROJECTS.map(projectCard).join("")}</div>
   </section>
   <section class="section">
+    ${secHead("This week", `<a class="backlink" href="#weekly">Lab meeting notes</a>`)}
+    <p class="week-sum" style="max-width:70ch">${esc(WEEKS[0].summary)}</p>
+  </section>
+  <section class="section">
     ${secHead("In progress and blocked", `<a class="backlink" href="#board">Open the board</a>`)}
     <div class="klist">${active.map(c => kcard(c)).join("")}</div>
   </section>
@@ -600,15 +723,32 @@ V.projects = () => `
   ${pageHead("Projects", "What I'm working on", "In priority order. Progress comes from each project's tasks on the board.")}
   <div class="threads">${PROJECTS.map(projectCard).join("")}</div>`;
 
+function heroMedia(m) {
+  if (!m) return `<div class="media none"><span>No video yet</span><small>The first result clip goes here.</small></div>`;
+  const el = m.video
+    ? `<video src="${m.video}" poster="${m.poster}" preload="none" controls muted loop playsinline></video>`
+    : `<img src="${m.img}" alt="${esc(m.cap)}" loading="lazy">`;
+  return `<figure class="media">${el}<figcaption>${esc(m.cap)}</figcaption></figure>`;
+}
+
 function projectView(p) {
   const exps = EXPERIMENTS.filter(e => e.p === p.id);
   const lib = LIB.filter(l => l.p === p.id);
+  const notes = NOTES.filter(n => n.p.includes(p.id));
   return `
   <a class="backlink" href="#projects">← All projects</a>
   ${pageHead(`Project ${p.priority} · ${chip(status(p.id))}`, esc(p.name), esc(p.goal))}
+  <section class="phero">
+    ${heroMedia(p.media)}
+    <div class="results"><div class="nav-label" style="padding:0">Key results</div>
+      <ol>${p.results.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
+      ${notes.length ? `<div class="nav-label" style="padding:8px 0 0">Notes</div><div class="notechips">${notes.map(n => `<a href="#note-${n.id}">${esc(n.t)}</a>`).join("")}</div>` : ""}
+    </div>
+  </section>
+  <div class="section">${secHead("Tasks", `${stats(p.id).done} of ${stats(p.id).total} done`)}${boardHTML(CARDS.filter(c => c.p === p.id), false)}</div>
   <div class="td">
     <div class="td-main">
-      <div class="section">${secHead("Tasks", `${stats(p.id).done} of ${stats(p.id).total} done`)}${boardHTML(CARDS.filter(c => c.p === p.id), false)}</div>
+      ${exps.length ? "" : `<p class="muted">No experiments logged for this project yet.</p>`}
       ${exps.length ? `<div class="section">${secHead("Experiment log", "")}<div class="tl">${exps.map(tlItem).join("")}</div></div>` : ""}
     </div>
     <aside class="td-side">
@@ -652,6 +792,70 @@ V.library = () => `
     ${it.action ? `<p class="act">${esc(it.action)}</p>` : ""}
     <div class="li-foot"><span>${fmtDate(it.created)}</span></div></article>`; }).join("")}</div>`;
 
+/* notes: stacked panes */
+let stack = [];
+const noteBy = id => NOTES.find(n => n.id === id);
+function linkify(text, depth) {
+  return esc(text).replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, id, label) => {
+    const n = noteBy(id); if (!n) return esc(label || id);
+    const open = stack.includes(id);
+    return `<button type="button" class="nlink${open ? " open" : ""}" data-note="${id}" data-depth="${depth}">${label || esc(n.t)}</button>`;
+  });
+}
+function backlinks(id) { return NOTES.filter(n => n.id !== id && n.body.some(b => b.includes("[[" + id))); }
+function paneHTML(id, i) {
+  const n = noteBy(id);
+  const bl = backlinks(id);
+  return `<article class="pane" data-i="${i}">
+    <div class="pane-top">${n.p.map(pid => `<a href="#p-${pid}" style="text-decoration:none">${ptag(proj(pid))}</a>`).join("")}
+      ${i > 0 ? `<button type="button" class="btn ghost pclose" data-close="${i}" aria-label="Close note">×</button>` : ""}</div>
+    <h2>${esc(n.t)}</h2>
+    ${n.body.map(b => `<p>${linkify(b, i)}</p>`).join("")}
+    ${bl.length ? `<div class="bl"><div class="nav-label" style="padding:0 0 6px">Linked from</div>${bl.map(b => `<button type="button" class="nlink" data-note="${b.id}" data-depth="${i}">${esc(b.t)}</button>`).join("")}</div>` : ""}
+  </article>`;
+}
+V.notes = () => `
+  ${pageHead("Notes", "What I understand so far", "One idea per note, written in my own words and linked together. Click a link to open it alongside.")}
+  <div class="notes">
+    <nav class="nindex" aria-label="All notes">${NOTES.map(n => `<button type="button" class="nidx${stack[0] === n.id ? " on" : ""}" data-root="${n.id}">${esc(n.t)}</button>`).join("")}</nav>
+    <div class="panes" id="panes">${stack.map(paneHTML).join("")}</div>
+  </div>`;
+function wireNotes() {
+  const root = document.querySelector(".notes"); if (!root) return;
+  const redraw = () => {
+    root.querySelector("#panes").innerHTML = stack.map(paneHTML).join("");
+    root.querySelectorAll(".nidx").forEach(b => b.classList.toggle("on", b.dataset.root === stack[0]));
+    const panes = root.querySelector("#panes");
+    panes.scrollTo({ left: panes.scrollWidth, behavior: "smooth" });
+    const last = panes.lastElementChild;
+    if (last && window.matchMedia("(max-width: 760px)").matches) last.scrollIntoView({ block: "start" });
+  };
+  root.addEventListener("click", e => {
+    const r = e.target.closest("[data-root]"), l = e.target.closest("[data-note]"), c = e.target.closest("[data-close]");
+    if (r) { stack = [r.dataset.root]; redraw(); }
+    else if (l) { const d = +l.dataset.depth; stack = stack.slice(0, d + 1).filter(x => x !== l.dataset.note); stack.push(l.dataset.note); redraw(); }
+    else if (c) { stack = stack.slice(0, +c.dataset.close); redraw(); }
+  });
+}
+
+/* weekly lab meeting */
+const inWeek = (d, w) => d && d >= w.start && d <= w.end;
+V.weekly = () => `
+  ${pageHead("Weekly", "Lab meeting notes", "What moved, what I learned, what's stuck, and the plan. One entry per week.")}
+  ${WEEKS.map(w => {
+    const shipped = CARDS.filter(c => c.col === "done" && inWeek(c.date, w));
+    const exps = EXPERIMENTS.filter(e => inWeek(e.date, w));
+    return `<article class="week">
+      <header class="week-h"><div><div class="eyebrow">Week of ${fmtDate(w.start)}</div><p class="week-sum">${esc(w.summary)}</p></div>
+        <div class="week-n"><span><b>${shipped.length}</b> shipped</span><span><b>${exps.length}</b> experiments</span><span><b>${w.blocked.length}</b> blocked</span></div></header>
+      <div class="week-grid">
+        <div class="box"><h3>Shipped</h3><ul class="clean">${shipped.map(c => `<li>${esc(c.t)} <span class="muted small">· ${esc(proj(c.p).name)}</span></li>`).join("")}</ul></div>
+        <div class="box"><h3>Learned</h3><ul class="clean">${exps.map(e => `<li>${esc(e.learned)}</li>`).join("")}</ul></div>
+        <div class="box"><h3>Blocked</h3><ul class="clean">${w.blocked.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>
+        <div class="box"><h3>Next week</h3><ul class="clean">${w.next.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div>
+      </div></article>`;
+  }).join("")}`;
+
 V.rig = () => `
   ${pageHead("The rig", "Hardware status", "What was last measured, not what it should be.")}
   <div class="rig">${RIG.map(u => `<div class="unit">
@@ -659,7 +863,7 @@ V.rig = () => `
     <h3>${esc(u.name)}</h3><p>${esc(u.p)}</p><span class="spec">${esc(u.spec)}</span></div>`).join("")}</div>`;
 
 /* ───────────────────────── shell ───────────────────────── */
-const NAV = [["overview", "Overview"], ["projects", "Projects", PROJECTS.length], ["board", "Board", CARDS.filter(c => c.col !== "done").length], ["log", "Experiment log", EXPERIMENTS.length], ["library", "Library", LIB.length], ["rig", "The rig"]];
+const NAV = [["overview", "Overview"], ["projects", "Projects", PROJECTS.length], ["board", "Board", CARDS.filter(c => c.col !== "done").length], ["weekly", "Weekly", WEEKS.length], ["notes", "Notes", NOTES.length], ["log", "Experiment log", EXPERIMENTS.length], ["library", "Library", LIB.length], ["rig", "The rig"]];
 
 function renderNav(active) {
   document.getElementById("nav").innerHTML = `<div class="nav-group">${NAV.map(([h, l, n]) => {
@@ -676,9 +880,12 @@ function renderNav(active) {
 function route() {
   let h = (location.hash || "").slice(1);
   const p = h.startsWith("p-") ? proj(h.slice(2)) : null;
+  if (h.startsWith("note-") && noteBy(h.slice(5))) { stack = [h.slice(5)]; h = "notes"; }
+  if (h === "notes" && !stack.length) stack = [NOTES[0].id];
   if (!p && !V[h]) h = "overview";
-  document.getElementById("main").innerHTML = `<div class="view${h === "board" ? " wide" : ""}">${p ? projectView(p) : V[h]()}</div>`;
+  document.getElementById("main").innerHTML = `<div class="view${h === "board" || h === "notes" || p ? " wide" : ""}">${p ? projectView(p) : V[h]()}</div>`;
   renderNav(p ? "p-" + p.id : h);
+  wireNotes();
   const bf = document.getElementById("bfilters");
   if (bf) bf.addEventListener("click", e => {
     const b = e.target.closest("[data-f]"); if (!b) return;
