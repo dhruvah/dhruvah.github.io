@@ -143,7 +143,7 @@ ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid 
 const QS = [
   { id: "Q1", c: "var(--q1)", t: "Can a cheap arm's digital twin match reality to within a centimetre?", now: "Front camera calibrated (f = 557 px). Wrist camera next." },
   { id: "Q2", c: "var(--q2)", t: "Can it map the house and patrol it with off-the-shelf navigation?", now: "Blocked: the wheels don't answer." },
-  { id: "Q3", c: "var(--q3)", t: "What's the shortest path from scripted moves to a useful learned policy?", now: "Choosing the first task: find an object, reach above it." },
+  { id: "Q3", c: "var(--q3)", t: "What's the shortest path from scripted moves to a useful learned policy?", now: "Choosing the first task. Studying ENPIRE's self-improvement loop." },
   { id: "Q4", c: "var(--q4)", t: "Can a learned 3D world model of our room train policies that work for real?", now: "Reading." },
 ];
 
@@ -164,6 +164,8 @@ const PAPERS = [
   { q: "Q3", s: "tried", t: "Diffusion Policy: visuomotor policy learning via action diffusion", a: "Chi et al.", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2303.04137", w: "Compared against ACT on the pen task.", tried: "../projects/home-desk-cleanup.html" },
   { q: "Q3", s: "tried", t: "SmolVLA: a vision-language-action model for affordable and efficient robotics", a: "Shukor et al.", y: "2025", v: "arXiv", url: "https://arxiv.org/abs/2506.01844", w: "Small VLA built for SO-101 class arms. Tried on the pen task.", tried: "../projects/home-desk-cleanup.html" },
   { q: "Q3", s: "tried", t: "LeRobot 0.7.0", a: "Hugging Face", y: "2026", v: "release", url: "https://github.com/huggingface/lerobot", w: "Upgraded. Its policy server runs a policy on a remote GPU." },
+  { q: "Q3", s: "read", t: "ENPIRE: agentic robot policy self-improvement in the real world", a: "NVIDIA, CMU, UC Berkeley", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2606.19980", w: "Coding agents improve a real robot's policy by trial and error: auto reset, verify, retrain. Close to what we already do with Claude and Codex.", tried: "https://www.youtube.com/watch?v=BneHeMDaynI", triedLabel: "Watched the interview" },
+  { q: "Q3", s: "toread", t: "SimEX: simulation-integrated robotics autoresearch", a: "", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2609.38982", w: "The same loop, run in simulation." },
   { q: "Q3", s: "toread", t: "π0: a vision-language-action flow model for general robot control", a: "Black et al.", y: "2024", v: "arXiv", url: "https://arxiv.org/abs/2410.24164", w: "Where generalist policies are heading." },
 
   { q: "Q4", s: "toread", t: "Hybrid particle-voxel dynamics for multimodal 3D world simulation", a: "Wang et al.", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2611.04492", w: "Trains SO-101 policies inside a learned 3D world model. The inspiration for Q4." },
@@ -172,6 +174,7 @@ const PAPERS = [
 ];
 
 const LOG = [
+  { d: "2026-12-01", q: "Q3", t: "Watched the ENPIRE interview", r: "Agents improving policies on real robots. We already have the agents; we lack automatic reset and verification.", from: "ENPIRE: agentic robot policy self-improvement in the real world" },
   { d: "2026-11-30", q: "Q1", t: "Front lens calibration", r: "f = 557 px, error 0.31 px. The twin had guessed 313.", from: "Interactive camera calibration" },
   { d: "2026-11-26", q: "Q3", t: "Upgraded to LeRobot 0.7.0", r: "New servo bus reads both arms.", from: "LeRobot 0.7.0" },
   { d: "2026-11-24", q: "", t: "Safety review fixes", r: "Motion now needs me present; sim runs are verified, not assumed." },
@@ -192,6 +195,7 @@ const CARDS = [
   { q: "Q2", c: "todo", t: "Pick a 2D lidar", who: "Harsh" },
   { q: "Q3", c: "todo", t: "Pick the first task", who: "Harsh" },
   { q: "Q3", c: "todo", t: "Find + reach above, in sim", who: "Claude" },
+  { q: "Q3", c: "todo", t: "Scope an ENPIRE-style loop on the twin", who: "both" },
   { q: "Q3", c: "done", t: "LeRobot 0.7.0 upgrade", who: "Claude" },
   { q: "Q4", c: "todo", t: "Read the world-model paper", who: "Harsh" },
   { q: "", c: "blocked", t: "NVIDIA driver on the laptop", who: "Harsh" },
@@ -218,7 +222,7 @@ function papers() {
         <span class="rn">[${++n}]</span>
         <div><div class="rt">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t)}</div>
           <div class="rm">${esc(p.a)}${p.y ? ` · ${esc(p.y)}` : ""}${p.v ? ` · ${esc(p.v)}` : ""}</div>
-          <div class="rw">${esc(p.w)}${p.tried ? ` <a href="${esc(p.tried)}">See the experiment</a>` : ""}</div></div>
+          <div class="rw">${esc(p.w)}${p.tried ? ` <a href="${esc(p.tried)}" target="_blank" rel="noopener">${esc(p.triedLabel || "See the experiment")}</a>` : ""}</div></div>
         <span class="st st-${p.s}">${SL[p.s]}</span></li>`).join("")}</ol>` : `<p class="none" style="margin-top:10px">Nothing here with this filter.</p>`}
     </section>`;
   }).join("") + `<a class="add" href="${INBOX}" target="_blank" rel="noopener">Add a paper or video to the inbox ↗</a>`;
