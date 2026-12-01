@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Research notebook · Harsh Dhruva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+/* Layout: a lab-bench notebook. Fixed instrument rail on the left (sections + live rig status),
+   one view at a time on the right, every view built on a faint 8 mm engineering grid. */
+:root {
+  --bg: #FAFAF8;
+  --panel: #F2F2EE;
+  --card: #FFFFFF;
+  --line: #E3E3DD;
+  --line-strong: #CFCFC7;
+  --grid: rgba(17,17,16,0.035);
+  --ink: #111110;
+  --ink-soft: #3A3A37;
+  --muted: #6B6B66;
+  --faint: #9C9C95;
+  --accent: #C41230;
+  --accent-soft: rgba(196,18,48,0.07);
+  --ok: #1F7A4D; --ok-soft: rgba(31,122,77,0.10);
+  --warn: #A86A00; --warn-soft: rgba(168,106,0,0.11);
+  --bad: #B3261E; --bad-soft: rgba(179,38,30,0.10);
+  --idle: #6B6B66; --idle-soft: rgba(107,107,102,0.10);
+  --sans: 'Geist', -apple-system, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D0E0F; --panel: #141517; --card: #17181A; --line: #26282B; --line-strong: #34373B;
+  --grid: rgba(236,236,232,0.035);
+  --ink: #ECECE8; --ink-soft: #C9C9C3; --muted: #92928B; --faint: #66665F;
+  --accent: #FF5468; --accent-soft: rgba(255,84,104,0.10);
+  --ok: #4CC38A; --ok-soft: rgba(76,195,138,0.12);
+  --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12);
+  --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
+  --idle: #92928B; --idle-soft: rgba(146,146,139,0.12);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0D0E0F; --panel: #141517; --card: #17181A; --line: #26282B; --line-strong: #34373B;
+  --grid: rgba(236,236,232,0.035);
+  --ink: #ECECE8; --ink-soft: #C9C9C3; --muted: #92928B; --faint: #66665F;
+  --accent: #FF5468; --accent-soft: rgba(255,84,104,0.10);
+  --ok: #4CC38A; --ok-soft: rgba(76,195,138,0.12);
+  --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12);
+  --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
+  --idle: #92928B; --idle-soft: rgba(146,146,139,0.12);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--panel); }
+a { color: inherit; }
+::selection { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+
+/* ── rail ── */
+.rail {
+  position: sticky; top: env(safe-area-inset-top, 0px); align-self: start;
+  height: calc(100vh - env(safe-area-inset-top, 0px)); overflow-y: auto;
+  background: var(--panel); border-right: 1px solid var(--line);
+  padding-block: 22px 28px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.brand { display: flex; gap: 12px; align-items: center; text-decoration: none; }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.brand-name { font-weight: 700; letter-spacing: -0.02em; font-size: 15px; line-height: 1.2; }
+.brand-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
+.nav-group { display: flex; flex-direction: column; gap: 1px; }
+.nav-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding: 0 10px 6px; }
+.nav-link {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--ink-soft); font-size: 14px;
+}
+.nav-link:hover { background: var(--card); color: var(--ink); }
+.nav-link[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); font-weight: 500; }
+.nav-link .n { font-family: var(--mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.rail-status { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 7px; }
+.rs-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+.rs-row .lbl { flex: 1; }
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.theme-btn { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; cursor: pointer; text-align: left; }
+.theme-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+
+.topbar { display: none; }
+#closeBtn { display: none; }
+
+/* ── main ── */
+main {
+  min-width: 0;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  padding-block: 40px 96px;
+  padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px));
+}
+.view { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(30px, 4.2vw, 46px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; margin: 8px 0 0; text-wrap: balance; }
+h1 em, .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+h2 { font-size: 21px; letter-spacing: -0.02em; font-weight: 650; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; letter-spacing: -0.01em; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { font-size: 17px; color: var(--ink-soft); max-width: 64ch; margin-top: 14px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.sec-head .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.section { display: flex; flex-direction: column; gap: 16px; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.s-ok { color: var(--ok); background: var(--ok-soft); }
+.s-warn { color: var(--warn); background: var(--warn-soft); }
+.s-bad { color: var(--bad); background: var(--bad-soft); }
+.s-idle { color: var(--idle); background: var(--idle-soft); }
+.s-accent { color: var(--accent); background: var(--accent-soft); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: currentColor; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px; align-items: end; }
+.statement { border-left: 2px solid var(--accent); padding-left: 16px; margin-top: 20px; max-width: 60ch; color: var(--ink-soft); }
+.statement b { color: var(--ink); font-weight: 600; }
+
+/* servo strip (signature) */
+.strip { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+.strip-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; gap: 8px; flex-wrap: wrap; }
+.joint { display: grid; grid-template-columns: 92px minmax(0, 1fr) 42px; gap: 10px; align-items: center; font-family: var(--mono); font-size: 11px; }
+.joint .jn { color: var(--ink-soft); }
+.joint .jv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.track { position: relative; height: 14px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10.24%); border: 1px solid var(--line); }
+.track .lim { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+.track .pos { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); transform: translateX(-1px); }
+.strip-foot { font-family: var(--mono); font-size: 10px; color: var(--faint); display: flex; justify-content: space-between; }
+
+/* stat row */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.stat { padding: 14px 16px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat .v { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+.stat .k { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* threads */
+.threads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.thread { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; }
+a.thread:hover { border-color: var(--line-strong); }
+.thread-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tid { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.06em; }
+.q { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.35; color: var(--ink); }
+.nn { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; font-size: 13.5px; color: var(--ink-soft); }
+.nn dt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
+.nn dd { margin: 0; }
+
+/* thread detail */
+.td { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
+.td-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.td-side { display: flex; flex-direction: column; gap: 14px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.box h3 { font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+ul.clean { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.clean li { padding-left: 16px; position: relative; color: var(--ink-soft); }
+ul.clean li::before { content: ""; position: absolute; left: 2px; top: 0.68em; width: 6px; height: 1px; background: var(--accent); }
+.metric { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.metric:last-child { border-bottom: 0; padding-bottom: 0; }
+.metric .mv { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); text-align: right; }
+
+/* timeline (experiments) */
+.tl { display: flex; flex-direction: column; }
+.tl-item { display: grid; grid-template-columns: 96px 18px minmax(0, 1fr); gap: 0 14px; }
+.tl-date { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 3px; text-align: right; font-variant-numeric: tabular-nums; }
+.tl-axis { position: relative; }
+.tl-axis::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }
+.tl-axis::after { content: ""; position: absolute; left: 4px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--accent); }
+.tl-body { padding-bottom: 26px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tl-title { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tl-res { font-size: 14px; color: var(--ink-soft); }
+.tl-res b { color: var(--ink); font-weight: 600; }
+.tl-learn { font-size: 13.5px; color: var(--ink-soft); background: var(--panel); border-radius: 6px; padding: 8px 10px; }
+.tl-learn::before { content: "Learned  "; font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* findings */
+.findings { display: flex; flex-direction: column; gap: 12px; }
+.finding { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.fid { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 600; padding-top: 2px; }
+.finding .claim { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.finding .ev { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; }
+.finding .so { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.finding .so b { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); font-weight: 500; }
+
+/* tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); }
+tr:last-child td { border-bottom: 0; }
+td.nm { color: var(--ink); font-weight: 500; white-space: nowrap; }
+td.num, td.date { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+
+/* next steps */
+.queue { display: flex; flex-direction: column; gap: 8px; counter-reset: q; }
+.qi { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px 16px; }
+.qi::before { counter-increment: q; content: counter(q, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--faint); padding-top: 2px; }
+.qi .qt { font-weight: 550; }
+.qi .qd { font-size: 13.5px; color: var(--ink-soft); margin-top: 3px; }
+.qi .qd code { font-family: var(--mono); font-size: 12px; background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.qi .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* library + capture */
+.capture { background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.capture-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.form-grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+input, select, textarea {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line-strong); border-radius: 7px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.end { justify-content: flex-end; }
+.btn { font: inherit; font-size: 13.5px; font-weight: 550; border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); }
+.btn:hover { border-color: var(--ink-soft); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.ghost { border-color: transparent; background: none; color: var(--muted); padding: 6px 8px; }
+.btn.ghost:hover { color: var(--ink); }
+.note { font-size: 12.5px; color: var(--muted); }
+.note.err { color: var(--bad); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbtn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+.fbtn[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.lib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.li-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.li-kind { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.li h3 a { text-decoration: none; }
+.li h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.li .ins { font-size: 14px; color: var(--ink-soft); }
+.li .act { font-size: 13px; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; }
+.li .act::before { content: "Next step  "; font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+.li-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-top: auto; }
+.li-foot select { width: auto; font-size: 11px; padding: 3px 6px; font-family: var(--mono); }
+.empty { border: 1px dashed var(--line-strong); border-radius: 10px; padding: 28px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+
+/* rig */
+.rig { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.unit { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+.unit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.unit .kind { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.unit p { font-size: 13.5px; color: var(--ink-soft); }
+.unit .spec { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+/* glossary */
+.gloss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.g { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.g dt { font-weight: 600; }
+.g dt span { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.g dd { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+
+.backlink { font-family: var(--mono); font-size: 11.5px; color: var(--muted); text-decoration: none; }
+.backlink:hover { color: var(--ink); }
+
+/* responsive */
+@media (max-width: 980px) {
+  .hero, .td { grid-template-columns: minmax(0, 1fr); }
+  .rig { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; position: fixed; inset: 0; z-index: 40; height: auto; padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  .rail.open { display: flex; }
+  #closeBtn { display: block; align-self: flex-start; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { padding-block: 24px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .threads, .lib, .gloss, .rig { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .tl-item { grid-template-columns: 18px minmax(0, 1fr); }
+  .tl-date { grid-column: 2; text-align: left; padding: 0; }
+  .tl-axis { grid-row: 1 / span 2; grid-column: 1; }
+  .tl-body { grid-column: 2; }
+  .qi { grid-template-columns: 28px minmax(0, 1fr); }
+  .qi .tags { grid-column: 2; justify-content: flex-start; }
+  .finding { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes rise { from { transform: translateY(6px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#overview">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="33" rx="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M8 26 L14 17 L22 13 L26 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="26" r="2.5" fill="var(--accent)"/><circle cx="14" cy="17" r="2" fill="currentColor"/><circle cx="22" cy="13" r="2" fill="currentColor"/></svg>
+      <div><div class="brand-name">XLE Research</div></div>
+    </a>
+    <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="rail">Menu</button>
+  </header>
+
+  <aside class="rail" id="rail">
+    <a class="brand" href="#overview">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="33" rx="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M8 26 L14 17 L22 13 L26 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="26" r="2.5" fill="var(--accent)"/><circle cx="14" cy="17" r="2" fill="currentColor"/><circle cx="22" cy="13" r="2" fill="currentColor"/></svg>
+      <div>
+        <div class="brand-name">XLE Research</div>
+        <div class="brand-sub">Harsh Dhruva · home lab</div>
+      </div>
+    </a>
+    <button class="btn" id="closeBtn" type="button">Close menu</button>
+    <nav id="nav"></nav>
+    <div class="rail-status" id="railStatus"></div>
+    <div class="rail-foot">
+      <button class="theme-btn" id="themeBtn" type="button">Theme: system</button>
+      <span>Unlisted notebook · updated 1 Dec 2026</span>
+    </div>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<script>
+/* ───────────────────────── content ───────────────────────── */
+const UPDATED = "2026-12-01";
+
+const THREADS = [
+  {
+    id: "T1", slug: "t1-alignment", status: ["s-accent", "active · priority 1"],
+    title: "Sim-to-real alignment",
+    question: "How closely can a MuJoCo twin of a hobby-grade arm predict where its gripper and cameras really are?",
+    why: "Every downstream skill (touching a button, reaching above an object, training in sim) inherits the twin's error. The Xbox run showed centimetre disagreements are enough to press the wrong thing.",
+    hypothesis: "Per-camera lens calibration plus hand-eye and a whole-body fit will bring jaw-to-target error under 1 cm, without new hardware.",
+    now: "Front camera lens calibrated on 30 Nov: f = 557 px (the twin assumed about 313).",
+    next: "Wrist camera hand-eye from about 20 hand-guided poses, then the whole-body fit.",
+    evidence: [
+      "Front intrinsics: f = 557.3 ± 4.9 px, cx 275.9, cy 241.0, k1 = −0.36, RMS 0.31 px.",
+      "Held-out check on 12 new views: median 0.43 px, beating the two alternative fits (0.49 and 0.45 px).",
+      "Xbox lab (13 Nov): the arm model and camera fit put the stick 17.7 cm from the face buttons; on a real pad it is about 10 cm.",
+    ],
+    metrics: [["Reprojection error", "< 2 px"], ["Jaw-to-target", "< 10 mm"], ["Front lens RMS", "0.31 px ✓"]],
+    open: ["Can the front lens values seed the other Innomaker cameras, since they are the same model?", "How much of the wrist_flex drift is backlash vs load vs calibration?"],
+  },
+  {
+    id: "T2", slug: "t2-navigation", status: ["s-bad", "blocked · wheels"],
+    title: "Navigation around the house",
+    question: "Can a low-cost wheeled base map the house and patrol it reliably with off-the-shelf ROS 2 Nav2?",
+    why: "Priority 2. A robot that can only reach what is in front of it is a desk toy; moving between rooms makes it a home robot.",
+    hypothesis: "A 2D lidar plus wheel odometry makes slam_toolbox and AMCL work out of the box; cameras alone would mean visual SLAM, which is much harder to make reliable.",
+    now: "The wheel and head servos do not answer on any bus (IDs 7 to 20 silent). Likely wiring or power.",
+    next: "Check wheel wiring and power, re-run the survey, then stand up Nav2 in sim with a simulated lidar and a bridge to the robot API.",
+    evidence: ["Hardware survey 12 Nov: only IDs 1 to 6 answer on each board."],
+    metrics: [["1 m square, return error", "< 10 cm"], ["STOP halts wheels", "< 0.5 s"]],
+    open: ["Which sim to build Nav2 on: our own, or the dimos nav backends?", "Which lidar (RPLIDAR C1 or LD19)?"],
+  },
+  {
+    id: "T3", slug: "t3-manipulation", status: ["s-warn", "waiting on T1"],
+    title: "From scripted touch to learned manipulation",
+    question: "What is the shortest path from scripted arm moves to a learned policy that does a useful household task?",
+    why: "Scripted routines broke the moment the controller moved. Learned policies are how the field gets robustness, but they need clean data and an aligned twin.",
+    hypothesis: "A small set of reliable tools (find, reach above, touch) proven in sim first gives a base that policies can call and that we can score.",
+    now: "Candidate goal: find an object and reach above it, in sim, then on the real arm. Not confirmed yet.",
+    next: "Pick the goal, then build find + reach_hover in sim with seeded, scored scenes.",
+    evidence: ["Xbox overnight: first real menu move at 00:52 (3 of 4 pushes).", "A later run scored 8/8 on the TV but its touches landed 2.6 to 3.8 cm above the stick."],
+    metrics: [["Sim success, seeded scenes", "tbd"], ["Real hover error", "tbd"]],
+    open: ["Leader-arm teleop + ACT, or a pretrained SO-101 policy (Praxis-1) on a remote GPU?", "What is a better success signal than the TV camera?"],
+  },
+  {
+    id: "T4", slug: "t4-world-model", status: ["s-idle", "dream · later"],
+    title: "A learned 3D world model of our room",
+    question: "Can we train an action-conditioned 3D world model of our own room and train policies inside it that transfer to the robot?",
+    why: "Inspired by Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation (arXiv 2611.04492), which already shows SO-101 arms.",
+    hypothesis: "Most of the prerequisites fall out of T1 (aligned cameras) and recorded datasets; the open gap is 3D observations from two mono cameras.",
+    now: "Reading stage.",
+    next: "Revisit once datasets are being recorded and the GPU driver works.",
+    evidence: ["The paper reports 50+ FPS on an RTX 5090; our laptop GPU (RTX 2070 Super Max-Q) has no driver loaded yet."],
+    metrics: [],
+    open: ["Are the weights released, and under what license?", "Monocular + learned depth, or buy stereo cameras?"],
+  },
+];
+
+const EXPERIMENTS = [
+  { date: "2026-11-30", thread: "T1", title: "Front camera lens calibration", result: "OpenCV interactive calibration with an 8×6 ChArUco board (26 mm squares). Converged once the board was tilted: <b>f = 557.3 px, RMS 0.31 px</b>.", learned: "Flat, face-on views leave focal length unconstrained; tilted views fix it. The twin's 75° field-of-view guess was badly off." },
+  { date: "2026-11-26", thread: "none", title: "Platform upgrade to LeRobot 0.7.0", result: "Servo access moved to the new SerialMotorsBus; both follower boards read correctly on the real robot.", learned: "Check register tables against the real servo model before trusting a driver swap." },
+  { date: "2026-11-24", thread: "none", title: "Safety review and hook hardening", result: "Fixed the review's P1s: sim runs are now identified by asking the service, approach paths are clearance-checked before the first command, and the motion hook blocks chained launches.", learned: "A URL can't tell sim from hardware on the robot itself." },
+  { date: "2026-11-13", thread: "T3", title: "Xbox thumbstick, overnight", result: "First real menu move at 00:52 (<b>3 of 4 pushes</b>). A later 8/8 was a false positive: touches landed 2.6 to 3.8 cm above the stick and pressed face buttons.", learned: "One success signal can lie. The TV can't tell a stick from a button. Root cause: calibration." },
+  { date: "2026-11-12", thread: "T2", title: "Servo bus survey", result: "Read-only scan of IDs 1 to 20 on every board at 1 Mbaud: <b>only 1 to 6 answer</b>. Wheels and head are silent.", learned: "Arms answering on the same bus points to unpowered or disconnected wheels, not a protocol problem." },
+  { date: "2026-11-10", thread: "T1", title: "Robot eyes", result: "Detection, depth and point clouds from the robot's cameras in the dashboard.", learned: "Point clouds used a 90° field-of-view guess, so calibration was needed before any 3D number could be trusted." },
+  { date: "2026-11-05", thread: "T1", title: "First move and a digital twin", result: "First gripper move, plus a live MuJoCo mirror in the dashboard with ghost pose → Go.", learned: "Wrist roll direction in the twin was unconfirmed against the real arm." },
+  { date: "2026-11-04", thread: "none", title: "See it remotely", result: "Cameras, servo health and host stats over Tailscale.", learned: "Everything later builds on one service owning the boards." },
+];
+
+const FINDINGS = [
+  { claim: "The twin's camera model was wrong by a factor of 1.8 in focal length.", ev: "Assumed f ≈ 313 px (75° vertical field of view); measured 557 px on the front camera, held-out error 0.43 px.", so: "Every projection from the twin was off. Calibrate each lens before trusting any 3D number." },
+  { claim: "A single success signal can report success for the wrong action.", ev: "8/8 TV menu changes, while the arm pressed face buttons 2.6 to 3.8 cm above the stick.", so: "Pair outcome signals with a direct check of where contact happened." },
+  { claim: "A URL can't tell sim from hardware on the robot.", ev: "127.0.0.1:8000 on the laptop is the real service; a name check also accepted localhost.evil.example.", so: "Ask the service what it is (/api/status) before skipping any safety step." },
+  { claim: "“No torque seen” is not “torque confirmed off”.", ev: "A silent arm board read as “safe” in the dashboard.", so: "Report unknown state as unknown." },
+  { claim: "Many failures were stale data served as if live.", ev: "Camera frames after disconnect, link status, last good values after the source died.", so: "Every reading needs an age, and a cutoff." },
+  { claim: "Tests passed while safety holes were open.", ev: "None of the server tests modelled a slow bus or a restart.", so: "Model the failure timing, not just the happy path." },
+  { claim: "Lens calibration is once per camera.", ev: "Intrinsics belong to the lens, not the mount. All five cameras are the same Innomaker model.", so: "Front's values can seed the others; only extrinsics change when a camera moves, and those are automated." },
+];
+
+const DECISIONS = [
+  ["2026-11-30", "Install the 557 px front fit", "Lowest held-out error (0.43 px) of three candidate fits.", "T1"],
+  ["2026-11-30", "Use OpenCV's interactive calibration tool", "The hand-rolled flow was too fiddly to hold a board through; the OpenCV tool shows coverage live.", "T1"],
+  ["2026-11-26", "Upgrade to LeRobot 0.7.0", "SerialMotorsBus replaces the deprecated Feetech bus; adds a policy server for remote GPU inference.", "T3"],
+  ["2026-11-24", "Motion only with Harsh present", "A hook blocks motion unless the session is attended; STOP is always allowed.", ""],
+  ["2026-11-19", "Park USD scenes", "Little value with one robot, one desk and MuJoCo. Revisit for a layered house map or Isaac Lab.", "T4"],
+  ["2026-11-17", "Defer an attendance switch in the server", "Small home robot, experimenting; the server's torque, step, dead-man and stall limits stay.", ""],
+  ["2026-11-13", "xle-home stays the only owner of the servo ports", "ROS talks to it through a bridge node, so the dashboard and safety rules keep working.", "T2"],
+];
+
+const QUEUE = [
+  { t: "Move overhead_top off the shared USB port and re-aim it", d: "Frees bandwidth for the wrist camera; overhead_top currently points at the ceiling.", tags: [["s-warn", "Harsh"], ["s-accent", "T1"]] },
+  { t: "Wrist camera intrinsics + hand-eye", d: "Board taped to the desk, limp left arm guided through ~20 poses. Read-only. <code>calib_hand arm --squares-x 8 --squares-y 6 --square-m 0.026</code>", tags: [["s-warn", "Harsh"], ["s-accent", "T1"]] },
+  { t: "Whole-body alignment", d: "<code>calib_capture</code> moves the arm through planned poses, then <code>calib_fit --install</code>. Needs an attended session.", tags: [["s-warn", "Harsh · motion"], ["s-accent", "T1"]] },
+  { t: "Pick the first research goal", d: "Proposed: find an object and reach above it, sim then real.", tags: [["s-warn", "decision"], ["s-accent", "T3"]] },
+  { t: "Wheel servo wiring and power", d: "Then re-run the bus survey. Unblocks base driving and all of T2.", tags: [["s-warn", "Harsh"], ["s-accent", "T2"]] },
+  { t: "Nav2 in sim", d: "Drivable base + simulated lidar + Nav2/slam_toolbox in Docker + bridge. Choose own sim vs dimos.", tags: [["s-idle", "decision"], ["s-accent", "T2"]] },
+  { t: "NVIDIA driver on the laptop", d: "Needs sudo. Models at real frame rates; local policy inference.", tags: [["s-warn", "Harsh"], ["s-accent", "T3"]] },
+];
+
+const RIG = [
+  { kind: "Arm", name: "Left follower", st: ["s-ok", "online"], p: "6 × STS3215, position mode. Joint ranges captured.", spec: "board 5B14115335 · 12.2 V" },
+  { kind: "Arm", name: "Right follower", st: ["s-ok", "online"], p: "6 × STS3215. Elbow reads 3024, just past its 3022 limit.", spec: "board 5B14032551 · 12.1 V" },
+  { kind: "Arm", name: "Leader (SO-101)", st: ["s-idle", "unplugged"], p: "For teleop and dataset recording later.", spec: "board3 · 7.2 V" },
+  { kind: "Base", name: "Wheels", st: ["s-bad", "not answering"], p: "IDs 7 to 9 expected on the right bus; nothing answers.", spec: "blocks T2" },
+  { kind: "Head", name: "Pan / tilt", st: ["s-bad", "not answering"], p: "IDs 7 and 8 expected on the left bus.", spec: "wiring or power" },
+  { kind: "Camera", name: "front", st: ["s-ok", "calibrated"], p: "Lens calibrated 30 Nov. f = 557 px, RMS 0.31 px.", spec: "640×480 · usb 5.3.4.2" },
+  { kind: "Camera", name: "left_wrist", st: ["s-warn", "no bandwidth"], p: "Shares laptop port 5 with front and overhead_top.", spec: "usb 5.3.4.4" },
+  { kind: "Camera", name: "overhead_top", st: ["s-warn", "knocked"], p: "Points at the ceiling; mount likely bumped.", spec: "usb 5.2 · rot 180" },
+  { kind: "Camera", name: "overhead_side", st: ["s-ok", "online"], p: "Not yet calibrated.", spec: "rot 90" },
+  { kind: "Camera", name: "tv", st: ["s-ok", "online"], p: "Watches the TV; can't read the screen in daylight.", spec: "rot 180" },
+  { kind: "Compute", name: "MSI GS66 laptop", st: ["s-warn", "GPU idle"], p: "RTX 2070 Super Max-Q with no driver loaded. CPU idles near 78 °C.", spec: "Ubuntu 24.04 · Tailscale" },
+  { kind: "Software", name: "xle-home", st: ["s-ok", "stable"], p: "FastAPI service, React dashboard, MuJoCo twin, sim service on :8100.", spec: "LeRobot 0.7.0" },
+];
+
+const GLOSS = [
+  ["ChArUco", "board", "A chessboard with ArUco markers in the white squares, so corners can be found even when the board is partly hidden."],
+  ["Intrinsics", "K, dist", "A lens's focal length, optical centre and distortion. Measured once per camera."],
+  ["Extrinsics", "", "Where a camera sits and points relative to something else. Changes whenever the camera moves."],
+  ["Hand-eye calibration", "", "Solving for the fixed transform between a camera and the arm it is mounted on, from many paired poses."],
+  ["Reprojection error", "px", "Distance between where a model predicts a known point lands in the image and where it was seen."],
+  ["FK / IK", "", "Forward kinematics: joint angles to tip pose. Inverse kinematics: desired tip pose to joint angles."],
+  ["STS3215 ticks", "0 to 4095", "Feetech servo position units: 4096 per revolution, about 0.088° each."],
+  ["Lease", "", "Time-limited permission to move; any STOP or missed heartbeat voids it."],
+  ["Dead-man heartbeat", "", "A signal the controller must keep sending; if it stops, motion stops."],
+  ["Digital twin", "MuJoCo", "A physics model of the robot that mirrors the real one, used to plan and rehearse moves."],
+  ["Nav2", "ROS 2", "The standard ROS 2 navigation stack: planners, controllers and recovery behaviours."],
+  ["slam_toolbox / AMCL", "", "Building a 2D map from lidar, and localizing in a saved map."],
+  ["cmd_vel", "", "The ROS topic carrying velocity commands to a mobile base."],
+  ["ACT", "policy", "Action Chunking with Transformers: an imitation-learning policy that predicts short action sequences."],
+  ["LeRobotDataset", "", "HuggingFace LeRobot's format for recorded robot episodes (video + joint states + actions)."],
+  ["Policy server", "LeRobot 0.7", "Runs a policy on a remote GPU and streams actions to the robot."],
+];
+
+const LEFT_ARM = [ // survey 2026-11-12, STS3215 ticks
+  ["shoulder_pan", 2186, 1187, 3299], ["shoulder_lift", 2262, 839, 3291], ["elbow_flex", 2195, 832, 3110],
+  ["wrist_flex", 2622, 849, 3283], ["wrist_roll", 861, 111, 3983], ["gripper", 1390, 1251, 2843],
+];
+
+const NAV = [
+  ["Notebook", [["overview", "Overview"], ["threads", "Research threads", THREADS.length], ["experiments", "Experiment log", EXPERIMENTS.length], ["findings", "Findings", FINDINGS.length]]],
+  ["Practice", [["library", "Learning library", "lib"], ["next", "Next steps", QUEUE.length], ["decisions", "Decision log", DECISIONS.length]]],
+  ["Reference", [["rig", "The rig", RIG.length], ["glossary", "Glossary", GLOSS.length]]],
+];
+
+/* ───────────────────────── helpers ───────────────────────── */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const chip = ([cls, txt]) => `<span class="chip ${cls}">${esc(txt)}</span>`;
+const fmtDate = iso => { const d = new Date(iso + (iso.length === 10 ? "T12:00:00" : "")); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
+const threadBy = id => THREADS.find(t => t.id === id);
+const secHead = (title, meta) => `<div class="sec-head"><h2>${title}</h2>${meta ? `<span class="meta">${meta}</span>` : ""}</div>`;
+const pageHead = (eyebrow, title, lede) => `<header><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</header>`;
+
+/* ───────────────────────── views ───────────────────────── */
+function servoStrip() {
+  const rows = LEFT_ARM.map(([n, v, lo, hi]) => `
+    <div class="joint"><span class="jn">${n}</span>
+      <div class="track" role="img" aria-label="${n} at ${v} ticks, limits ${lo} to ${hi}">
+        <span class="lim" style="left:${lo / 40.96}%;width:${(hi - lo) / 40.96}%"></span>
+        <span class="pos" style="left:${v / 40.96}%"></span>
+      </div><span class="jv">${v}</span></div>`).join("");
+  return `<div class="strip">
+    <div class="strip-head"><span>LEFT ARM · JOINT POSITIONS</span><span>survey 12 Nov · torque off</span></div>
+    ${rows}
+    <div class="strip-foot"><span>0</span><span>STS3215 ticks · shaded = soft limits</span><span>4095</span></div>
+  </div>`;
+}
+
+function threadCard(t) {
+  return `<a class="thread" href="#${t.slug}">
+    <div class="thread-top"><span class="tid">${t.id} · ${esc(t.title)}</span>${chip(t.status)}</div>
+    <p class="q">${esc(t.question)}</p>
+    <dl class="nn"><dt>Now</dt><dd>${esc(t.now)}</dd><dt>Next</dt><dd>${esc(t.next)}</dd></dl>
+  </a>`;
+}
+
+const V = {};
+V.overview = () => `
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Research notebook · XLeRobot home lab</div>
+      <h1>Teaching a low-cost robot to be <em>useful</em> at home.</h1>
+      <p class="statement">I study how far a low-cost, two-arm mobile robot can get toward useful household work when its <b>simulation is honest about reality</b>. Each thread below is a question, a hypothesis, and the evidence so far. Each experiment ends with what it taught me.</p>
+    </div>
+    ${servoStrip()}
+  </section>
+  <div class="stats">
+    <div class="stat"><div class="v">${THREADS.length}</div><div class="k">research threads</div></div>
+    <div class="stat"><div class="v">${EXPERIMENTS.length}</div><div class="k">logged experiments</div></div>
+    <div class="stat"><div class="v">${FINDINGS.length}</div><div class="k">findings</div></div>
+    <div class="stat"><div class="v" id="libCount">0</div><div class="k">library entries</div></div>
+  </div>
+  <section class="section">
+    ${secHead("Research threads", "Now / Next")}
+    <div class="threads">${THREADS.map(threadCard).join("")}</div>
+  </section>
+  <section class="section">
+    ${secHead("Up next", `<a class="backlink" href="#next">All ${QUEUE.length} steps →</a>`)}
+    <div class="queue">${QUEUE.slice(0, 3).map(queueItem).join("")}</div>
+  </section>
+  <section class="section">
+    ${secHead("Latest finding", `<a class="backlink" href="#findings">All findings →</a>`)}
+    <div class="findings">${findingCard(FINDINGS[0], 0)}</div>
+  </section>`;
+
+V.threads = () => `
+  ${pageHead("Research threads", "Four open questions", "Ordered by priority. Each one has a falsifiable hypothesis and the measurements that would settle it.")}
+  <div class="threads">${THREADS.map(threadCard).join("")}</div>`;
+
+function threadView(t) {
+  const exps = EXPERIMENTS.filter(e => e.thread === t.id);
+  return `
+  <a class="backlink" href="#threads">← All threads</a>
+  ${pageHead(`${t.id} · ${chip(t.status)}`, esc(t.title), "")}
+  <div class="td">
+    <div class="td-main">
+      <p class="q" style="font-size:22px">${esc(t.question)}</p>
+      <div class="section"><h3>Why it matters</h3><p class="muted">${esc(t.why)}</p></div>
+      <div class="section"><h3>Hypothesis</h3><p style="border-left:2px solid var(--accent);padding-left:14px;color:var(--ink-soft)">${esc(t.hypothesis)}</p></div>
+      <div class="section"><h3>Evidence so far</h3><ul class="clean">${t.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>
+      ${exps.length ? `<div class="section"><h3>Experiments</h3><div class="tl">${exps.map(tlItem).join("")}</div></div>` : ""}
+    </div>
+    <aside class="td-side">
+      <div class="box"><h3>Now</h3><p>${esc(t.now)}</p></div>
+      <div class="box"><h3>Next</h3><p>${esc(t.next)}</p></div>
+      ${t.metrics.length ? `<div class="box"><h3>Success looks like</h3>${t.metrics.map(([k, v]) => `<div class="metric"><span>${esc(k)}</span><span class="mv">${esc(v)}</span></div>`).join("")}</div>` : ""}
+      <div class="box"><h3>Open questions</h3><ul class="clean">${t.open.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
+      <div class="box" id="threadLib" data-thread="${t.id}"><h3>From the library</h3><p class="note">Loading entries tagged ${t.id}…</p></div>
+    </aside>
+  </div>`;
+}
+
+function tlItem(e) {
+  return `<div class="tl-item">
+    <div class="tl-date">${fmtDate(e.date)}</div><div class="tl-axis"></div>
+    <div class="tl-body">
+      <div class="tl-title"><h3>${esc(e.title)}</h3>${e.thread !== "none" ? `<a class="chip s-accent" href="#${threadBy(e.thread).slug}" style="text-decoration:none">${e.thread}</a>` : `<span class="chip s-idle">platform</span>`}</div>
+      <p class="tl-res">${e.result}</p>
+      <p class="tl-learn">${esc(e.learned)}</p>
+    </div></div>`;
+}
+V.experiments = () => `
+  ${pageHead("Experiment log", "What I tried, what happened", "Newest first. Every entry ends with what it taught me.")}
+  <div class="tl">${EXPERIMENTS.map(tlItem).join("")}</div>`;
+
+function findingCard(f, i) {
+  return `<div class="finding"><div class="fid">F${String(i + 1).padStart(2, "0")}</div><div>
+    <div class="claim">${esc(f.claim)}</div>
+    <p class="ev">${esc(f.ev)}</p>
+    <p class="so"><b>So</b> ${esc(f.so)}</p></div></div>`;
+}
+V.findings = () => `
+  ${pageHead("Findings", "Claims I'd defend", "Each one is backed by an experiment. These are the things worth carrying into the next project.")}
+  <div class="findings">${FINDINGS.map(findingCard).join("")}</div>`;
+
+function queueItem(q) {
+  return `<div class="qi"><div><div class="qt">${esc(q.t)}</div><p class="qd">${q.d}</p></div><div class="tags">${q.tags.map(chip).join("")}</div></div>`;
+}
+V.next = () => `
+  ${pageHead("Next steps", "The queue", "In order. The top item unblocks the ones below it.")}
+  <div class="queue">${QUEUE.map(queueItem).join("")}</div>`;
+
+V.decisions = () => `
+  ${pageHead("Decision log", "Why things are the way they are", "So I can revisit a choice with its original reasoning in front of me.")}
+  <div class="tablewrap"><table>
+    <thead><tr><th>Date</th><th>Decision</th><th>Reasoning</th><th>Thread</th></tr></thead>
+    <tbody>${DECISIONS.map(([d, t, w, th]) => `<tr><td class="date">${fmtDate(d)}</td><td class="nm">${esc(t)}</td><td>${esc(w)}</td><td class="num">${th}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+
+V.rig = () => `
+  ${pageHead("The rig", "Hardware, honestly", "Status is what was last measured, not what it should be.")}
+  <div class="rig">${RIG.map(u => `<div class="unit">
+    <div class="unit-top"><span class="kind">${esc(u.kind)}</span>${chip(u.st)}</div>
+    <h3>${esc(u.name)}</h3><p>${esc(u.p)}</p><span class="spec">${esc(u.spec)}</span></div>`).join("")}</div>`;
+
+V.glossary = () => `
+  ${pageHead("Glossary", "Terms of art", "")}
+  <dl class="gloss">${GLOSS.map(([t, s, d]) => `<div class="g"><dt>${esc(t)}${s ? `<span>${esc(s)}</span>` : ""}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`;
+
+V.library = () => `
+  ${pageHead("Learning library", "Everything I watch, read and learn", "The link, the one insight, the thread it feeds, and the next step it suggests, so learning turns into experiments.")}
+  <a class="capture" href="https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX" target="_blank" rel="noopener" style="text-decoration:none">
+    <div class="capture-head"><h2>Capture something new ↗</h2><span class="note">Opens the private inbox on claude.ai</span></div>
+    <p class="muted small">New entries land in the inbox first, then get filed here with their thread and next step.</p>
+  </a>
+  <section class="section">
+    <div class="sec-head"><h2>Library</h2><div class="filters" id="filters"></div></div>
+    <div class="lib" id="lib"></div>
+  </section>`;
+
+/* ───────────────────────── library (static) ───────────────────────── */
+const LIB = [
+  { id: "opencv-interactive-calib", kind: "post", title: "OpenCV interactive camera calibration", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", thread: "T1", insight: "Live feedback on coverage and confidence makes lens calibration converge; tilted board views are what pin down the focal length.", action: "Reuse it for the wrist and overhead cameras; seed them with front's values since they're the same model.", status: "tried", created: "2026-11-30" },
+  { id: "lerobot-0-7", kind: "repo", title: "LeRobot 0.7.0 release", url: "https://github.com/huggingface/lerobot", thread: "T3", insight: "SerialMotorsBus replaces the Feetech bus; a policy server runs inference on a remote GPU and streams actions to the robot.", action: "Run a pretrained SO-101 policy through the policy server on a cloud GPU, in sim first.", status: "tried", created: "2026-11-26" },
+  { id: "world-sim-2611-04492", kind: "paper", title: "Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation", url: "https://arxiv.org/abs/2611.04492", thread: "T4", insight: "An action-conditioned 3D world model (Gaussian particles) that renders novel views at 50+ FPS and trains policies that transfer to real SO-101 arms.", action: "List what it needs that we lack: 3D observations from our 2 mono cameras, recorded datasets, a working GPU.", status: "filed", created: "2026-11-14" },
+];
+let filter = "all";
+const STATUSES = [["inbox", "s-warn"], ["filed", "s-idle"], ["tried", "s-ok"]];
+
+function libCard(it) {
+  const st = STATUSES.find(s => s[0] === it.status) || STATUSES[0];
+  const th = threadBy(it.thread);
+  return `<article class="li">
+    <div class="li-top"><span class="li-kind">${esc(it.kind)}${th ? ` · ${th.id}` : ""}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
+    <h3>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a>` : esc(it.title)}</h3>
+    ${it.insight ? `<p class="ins">${esc(it.insight)}</p>` : ""}
+    ${it.action ? `<p class="act">${esc(it.action)}</p>` : ""}
+    <div class="li-foot"><span>${esc(fmtDate(it.created))}</span></div></article>`;
+}
+
+function renderLib() {
+  const c = document.getElementById("libCount"); if (c) c.textContent = LIB.length;
+  const nav = document.querySelector('[data-count="lib"]'); if (nav) nav.textContent = LIB.length;
+  const box = document.getElementById("lib");
+  if (box) {
+    const opts = [["all", "All"], ...STATUSES.map(([s]) => [s, s]), ...THREADS.map(t => [t.id, t.id])];
+    document.getElementById("filters").innerHTML = opts.map(([k, l]) => `<button type="button" class="fbtn" data-f="${k}" aria-pressed="${filter === k}">${esc(l)}</button>`).join("");
+    const items = LIB.filter(it => filter === "all" || it.status === filter || it.thread === filter);
+    box.innerHTML = items.length ? items.map(libCard).join("") : `<div class="empty">Nothing matches this filter.</div>`;
+  }
+  const tl = document.getElementById("threadLib");
+  if (tl) {
+    const items = LIB.filter(it => it.thread === tl.dataset.thread);
+    tl.innerHTML = `<h3>From the library</h3>` + (items.length ? `<ul class="clean">${items.map(it => `<li>${esc(it.title)}</li>`).join("")}</ul>` : `<p class="note">Nothing tagged ${tl.dataset.thread} yet.</p>`);
+  }
+}
+function wireLibrary() {
+  const f = document.getElementById("filters"); if (!f) return;
+  f.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; renderLib(); });
+}
+
+/* ───────────────────────── shell ───────────────────────── */
+function renderNav(active) {
+  document.getElementById("nav").innerHTML = NAV.map(([g, items]) => `
+    <div class="nav-group"><div class="nav-label">${g}</div>
+    ${items.map(([h, l, n]) => {
+      const cur = active === h || (h === "threads" && active.startsWith("t") && THREADS.some(t => t.slug === active));
+      const count = n === "lib" ? `<span class="n" data-count="lib"></span>` : n != null ? `<span class="n">${n}</span>` : "";
+      return `<a class="nav-link" href="#${h}" ${cur ? 'aria-current="page"' : ""}><span>${l}</span>${count}</a>`;
+    }).join("")}</div>`).join("");
+  document.getElementById("railStatus").innerHTML = `<div class="nav-label" style="padding:0 0 2px">Rig status</div>` +
+    [["Arms", "s-ok", "2 / 3"], ["Cameras", "s-warn", "3 / 5"], ["Base", "s-bad", "down"], ["GPU", "s-warn", "no driver"]]
+      .map(([l, c, v]) => `<div class="rs-row"><span class="dot ${c}" style="background:currentColor"></span><span class="lbl">${l}</span><span class="mono small muted">${v}</span></div>`).join("");
+}
+
+function route() {
+  let h = (location.hash || "").slice(1);
+  const t = THREADS.find(x => x.slug === h);
+  if (!t && !V[h]) h = "overview";
+  document.getElementById("main").innerHTML = `<div class="view">${t ? threadView(t) : V[h]()}</div>`;
+  renderNav(t ? t.slug : h);
+  if (h === "library") wireLibrary();
+  renderLib();
+  document.getElementById("rail").classList.remove("open");
+  document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+  window.scrollTo(0, 0);
+}
+
+/* theme */
+const THEMES = ["system", "light", "dark"];
+let theme = "system";
+try { theme = localStorage.getItem("xle-theme") || "system"; } catch {}
+function applyTheme() {
+  if (theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeBtn").textContent = "Theme: " + theme;
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
+  try { localStorage.setItem("xle-theme", theme); } catch {}
+  applyTheme();
+});
+document.getElementById("menuBtn").addEventListener("click", () => {
+  const r = document.getElementById("rail"); const open = r.classList.toggle("open");
+  document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
+});
+
+document.getElementById("closeBtn").addEventListener("click", () => {
+  document.getElementById("rail").classList.remove("open");
+  document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+});
+document.getElementById("rail").addEventListener("click", e => {
+  if (e.target.closest(".nav-link, .brand")) document.getElementById("rail").classList.remove("open");
+});
+applyTheme();
+window.addEventListener("hashchange", route);
+route();
+</script>
+
+</body>
+</html>
