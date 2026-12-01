@@ -29,6 +29,7 @@
   --warn: #A86A00; --warn-soft: rgba(168,106,0,0.11);
   --bad: #B3261E; --bad-soft: rgba(179,38,30,0.10);
   --idle: #6B6B66; --idle-soft: rgba(107,107,102,0.10);
+  --p1: #C41230; --p2: #2B6CB0; --p3: #B7791F; --p4: #7B4FB8; --p5: #5F6B63;
   --sans: 'Geist', -apple-system, system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -42,6 +43,7 @@
   --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12);
   --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
   --idle: #92928B; --idle-soft: rgba(146,146,139,0.12);
+  --p1: #FF5468; --p2: #63A4F0; --p3: #E8B04A; --p4: #A98BE8; --p5: #9AA59E;
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
@@ -53,6 +55,7 @@
   --warn: #E8A93A; --warn-soft: rgba(232,169,58,0.12);
   --bad: #FF6B5E; --bad-soft: rgba(255,107,94,0.12);
   --idle: #92928B; --idle-soft: rgba(146,146,139,0.12);
+  --p1: #FF5468; --p2: #63A4F0; --p3: #E8B04A; --p4: #A98BE8; --p5: #9AA59E;
   color-scheme: dark;
 }
 
@@ -318,6 +321,36 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
   .view { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes rise { from { transform: translateY(6px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }
+
+/* projects + board */
+.view.wide { max-width: 1280px; }
+.ptag { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 550; color: var(--ink); white-space: nowrap; }
+.pdot { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.pgoal { font-size: 15px; color: var(--ink-soft); }
+.pbar { display: flex; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.pbar span { display: block; height: 100%; }
+.pbar-k { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: -6px; }
+.boardwrap { overflow-x: auto; margin-inline: -4px; padding: 0 4px 6px; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 12px; }
+.kcol { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kh { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 2px 4px 4px; }
+.kh .n { color: var(--faint); }
+.kcol[data-col="doing"] .kh span:first-child { color: var(--warn); }
+.kcol[data-col="blocked"] .kh span:first-child { color: var(--bad); }
+.kcol[data-col="done"] .kh span:first-child { color: var(--ok); }
+.kcard { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--pc); border-radius: 7px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.kt { font-size: 14px; font-weight: 550; line-height: 1.35; }
+.kn { font-size: 12.5px; color: var(--ink-soft); line-height: 1.45; }
+.kf { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kf .ptag { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.who { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.kcol[data-col="done"] .kcard { opacity: .75; }
+.kempty { font-size: 12.5px; color: var(--faint); padding: 4px; }
+.klist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) {
+  .klist { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-columns: repeat(4, minmax(240px, 80vw)); }
+}
 </style>
 </head>
 <body>
@@ -351,157 +384,148 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 </div>
 
 <script>
-/* ───────────────────────── content ───────────────────────── */
-const UPDATED = "2026-12-01";
+/* ───────────────────────── content ─────────────────────────
+   Edit here. Projects own cards on the board; the board drives each project's progress. */
 
-const THREADS = [
+const PROJECTS = [
   {
-    id: "T1", slug: "t1-alignment", status: ["s-accent", "active · priority 1"],
-    title: "Sim-to-real alignment",
-    question: "How closely can a MuJoCo twin of a hobby-grade arm predict where its gripper and cameras really are?",
-    why: "Every downstream skill (touching a button, reaching above an object, training in sim) inherits the twin's error. The Xbox run showed centimetre disagreements are enough to press the wrong thing.",
-    hypothesis: "Per-camera lens calibration plus hand-eye and a whole-body fit will bring jaw-to-target error under 1 cm, without new hardware.",
-    now: "Front camera lens calibrated on 30 Nov: f = 557 px (the twin assumed about 313).",
-    next: "Wrist camera hand-eye from about 20 hand-guided poses, then the whole-body fit.",
-    evidence: [
-      "Front intrinsics: f = 557.3 ± 4.9 px, cx 275.9, cy 241.0, k1 = −0.36, RMS 0.31 px.",
-      "Held-out check on 12 new views: median 0.43 px, beating the two alternative fits (0.49 and 0.45 px).",
-      "Xbox lab (13 Nov): the arm model and camera fit put the stick 17.7 cm from the face buttons; on a real pad it is about 10 cm.",
-    ],
-    metrics: [["Reprojection error", "< 2 px"], ["Jaw-to-target", "< 10 mm"], ["Front lens RMS", "0.31 px ✓"]],
-    open: ["Can the front lens values seed the other Innomaker cameras, since they are the same model?", "How much of the wrist_flex drift is backlash vs load vs calibration?"],
+    id: "align", name: "Sim-to-real alignment", color: "var(--p1)", priority: 1,
+    goal: "Make the MuJoCo twin agree with the real robot: every camera and the gripper within 1 cm.",
+    why: "Everything else inherits the twin's error. The Xbox run pressed the wrong button because the model and camera disagreed by centimetres.",
+    success: [["Reprojection error", "< 2 px"], ["Gripper to target", "< 10 mm"], ["Front lens RMS", "0.31 px, done"]],
+    questions: ["Can front's lens values seed the other cameras? They are the same model.", "Is the wrist_flex drift backlash, load or calibration?"],
+    decisions: [["30 Nov", "Installed the 557 px front fit: lowest held-out error of three."], ["30 Nov", "Switched to OpenCV's interactive calibration tool."]],
   },
   {
-    id: "T2", slug: "t2-navigation", status: ["s-bad", "blocked · wheels"],
-    title: "Navigation around the house",
-    question: "Can a low-cost wheeled base map the house and patrol it reliably with off-the-shelf ROS 2 Nav2?",
-    why: "Priority 2. A robot that can only reach what is in front of it is a desk toy; moving between rooms makes it a home robot.",
-    hypothesis: "A 2D lidar plus wheel odometry makes slam_toolbox and AMCL work out of the box; cameras alone would mean visual SLAM, which is much harder to make reliable.",
-    now: "The wheel and head servos do not answer on any bus (IDs 7 to 20 silent). Likely wiring or power.",
-    next: "Check wheel wiring and power, re-run the survey, then stand up Nav2 in sim with a simulated lidar and a bridge to the robot API.",
-    evidence: ["Hardware survey 12 Nov: only IDs 1 to 6 answer on each board."],
-    metrics: [["1 m square, return error", "< 10 cm"], ["STOP halts wheels", "< 0.5 s"]],
-    open: ["Which sim to build Nav2 on: our own, or the dimos nav backends?", "Which lidar (RPLIDAR C1 or LD19)?"],
+    id: "nav", name: "Home navigation", color: "var(--p2)", priority: 2,
+    goal: "Map the house and patrol it with ROS 2 Nav2 on the wheeled base.",
+    why: "Moving between rooms is what turns a desk robot into a home robot.",
+    success: [["1 m square, return error", "< 10 cm"], ["STOP halts the wheels", "< 0.5 s"]],
+    questions: ["Build the Nav2 sim ourselves, or use the dimos nav backends?", "Which 2D lidar: RPLIDAR C1 or LD19?"],
+    decisions: [["13 Nov", "xle-home stays the only program on the servo ports; ROS talks to it through a bridge."]],
   },
   {
-    id: "T3", slug: "t3-manipulation", status: ["s-warn", "waiting on T1"],
-    title: "From scripted touch to learned manipulation",
-    question: "What is the shortest path from scripted arm moves to a learned policy that does a useful household task?",
-    why: "Scripted routines broke the moment the controller moved. Learned policies are how the field gets robustness, but they need clean data and an aligned twin.",
-    hypothesis: "A small set of reliable tools (find, reach above, touch) proven in sim first gives a base that policies can call and that we can score.",
-    now: "Candidate goal: find an object and reach above it, in sim, then on the real arm. Not confirmed yet.",
-    next: "Pick the goal, then build find + reach_hover in sim with seeded, scored scenes.",
-    evidence: ["Xbox overnight: first real menu move at 00:52 (3 of 4 pushes).", "A later run scored 8/8 on the TV but its touches landed 2.6 to 3.8 cm above the stick."],
-    metrics: [["Sim success, seeded scenes", "tbd"], ["Real hover error", "tbd"]],
-    open: ["Leader-arm teleop + ACT, or a pretrained SO-101 policy (Praxis-1) on a remote GPU?", "What is a better success signal than the TV camera?"],
+    id: "manip", name: "Manipulation", color: "var(--p3)", priority: 3,
+    goal: "Go from scripted arm moves to a learned policy that does a useful household task.",
+    why: "Scripted routines broke as soon as the controller moved. Learned policies are how the field gets robustness.",
+    success: [["Find + reach above, sim", "tbd"], ["Find + reach above, real", "tbd"]],
+    questions: ["Leader-arm teleop + ACT, or a pretrained SO-101 policy on a remote GPU?", "What's a better success signal than the TV camera?"],
+    decisions: [["26 Nov", "Upgraded to LeRobot 0.7.0 for its policy server and new servo bus."]],
   },
   {
-    id: "T4", slug: "t4-world-model", status: ["s-idle", "dream · later"],
-    title: "A learned 3D world model of our room",
-    question: "Can we train an action-conditioned 3D world model of our own room and train policies inside it that transfer to the robot?",
-    why: "Inspired by Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation (arXiv 2611.04492), which already shows SO-101 arms.",
-    hypothesis: "Most of the prerequisites fall out of T1 (aligned cameras) and recorded datasets; the open gap is 3D observations from two mono cameras.",
-    now: "Reading stage.",
-    next: "Revisit once datasets are being recorded and the GPU driver works.",
-    evidence: ["The paper reports 50+ FPS on an RTX 5090; our laptop GPU (RTX 2070 Super Max-Q) has no driver loaded yet."],
-    metrics: [],
-    open: ["Are the weights released, and under what license?", "Monocular + learned depth, or buy stereo cameras?"],
+    id: "world", name: "World model", color: "var(--p4)", priority: 4,
+    goal: "Train a 3D world model of our room and train policies inside it.",
+    why: "Inspired by arXiv 2611.04492, which already shows SO-101 arms.",
+    success: [],
+    questions: ["Are the weights released?", "Monocular + learned depth, or buy stereo cameras?"],
+    decisions: [["19 Nov", "Parked USD scenes until a layered house map needs them."]],
+  },
+  {
+    id: "platform", name: "Platform", color: "var(--p5)", priority: 5,
+    goal: "Keep the robot service, dashboard, twin and safety rules stable to build on.",
+    why: "Every project runs on it.",
+    success: [["Tests", "green before every push"]],
+    questions: [],
+    decisions: [["24 Nov", "Motion only with Harsh present; STOP is always allowed."], ["17 Nov", "Deferred a server attendance switch; existing limits stay."]],
   },
 ];
+
+/* columns: todo · doing · blocked · done.  who: Harsh · Claude · both */
+const CARDS = [
+  { p: "align", col: "doing", t: "Wrist camera calibration + hand-eye", note: "Guide the limp left arm through ~20 poses over the taped board. Read-only.", who: "both" },
+  { p: "align", col: "blocked", t: "Free USB bandwidth for the wrist camera", note: "Move overhead_top off laptop port 5 and re-aim it (points at the ceiling).", who: "Harsh" },
+  { p: "align", col: "todo", t: "Whole-body alignment", note: "Planned arm poses, then fit and install. Needs an attended session.", who: "both" },
+  { p: "align", col: "todo", t: "Overhead camera lenses", note: "Same model as front; seed from its values.", who: "both" },
+  { p: "align", col: "todo", t: "Jaw detector on GL renders", note: "Detector misses the jaw in MuJoCo GL frames.", who: "Claude" },
+  { p: "align", col: "done", t: "Front camera lens calibration", note: "f = 557 px, RMS 0.31 px, held-out 0.43 px.", who: "both", date: "2026-11-30" },
+  { p: "align", col: "done", t: "Digital twin in the dashboard", note: "Live MuJoCo mirror, ghost pose then Go.", who: "Claude", date: "2026-11-05" },
+
+  { p: "nav", col: "blocked", t: "Wheel servo wiring and power", note: "IDs 7 to 9 don't answer. Then re-run the bus survey.", who: "Harsh" },
+  { p: "nav", col: "todo", t: "Nav2 in sim", note: "Drivable base, simulated lidar, Nav2 + slam_toolbox, bridge to the robot API.", who: "Claude" },
+  { p: "nav", col: "todo", t: "Pick a 2D lidar", note: "About $70 to $100.", who: "Harsh" },
+  { p: "nav", col: "done", t: "Servo bus survey", note: "Only IDs 1 to 6 answer on every board.", who: "Claude", date: "2026-11-12" },
+
+  { p: "manip", col: "todo", t: "Pick the first goal", note: "Proposed: find an object and reach above it, sim then real.", who: "Harsh" },
+  { p: "manip", col: "todo", t: "Find + reach above, in sim", note: "Seeded, scored sim scenes.", who: "Claude" },
+  { p: "manip", col: "todo", t: "Leader-arm teleop + recording", note: "Reconnect board3, mirror onto a follower, record datasets.", who: "both" },
+  { p: "manip", col: "done", t: "Xbox thumbstick overnight run", note: "First menu move at 00:52; showed calibration is the bottleneck.", who: "Claude", date: "2026-11-13" },
+
+  { p: "world", col: "todo", t: "Read and scope the world-model paper", note: "List what we'd need: 3D observations, datasets, GPU.", who: "Harsh" },
+
+  { p: "platform", col: "doing", t: "Research notebook", note: "This page.", who: "both" },
+  { p: "platform", col: "blocked", t: "NVIDIA driver on the laptop", note: "Needs sudo on the robot.", who: "Harsh" },
+  { p: "platform", col: "done", t: "LeRobot 0.7.0 upgrade", note: "New servo bus reads both arms.", who: "Claude", date: "2026-11-26" },
+  { p: "platform", col: "done", t: "Safety review fixes", note: "Sim detection, clearance checks, motion hook.", who: "Claude", date: "2026-11-24" },
+  { p: "platform", col: "done", t: "Tailscale + camera remap", note: "USB hub moved ports; cameras remapped.", who: "both", date: "2026-11-30" },
+];
+
+const COLS = [["todo", "To do"], ["doing", "In progress"], ["blocked", "Blocked"], ["done", "Done"]];
 
 const EXPERIMENTS = [
-  { date: "2026-11-30", thread: "T1", title: "Front camera lens calibration", result: "OpenCV interactive calibration with an 8×6 ChArUco board (26 mm squares). Converged once the board was tilted: <b>f = 557.3 px, RMS 0.31 px</b>.", learned: "Flat, face-on views leave focal length unconstrained; tilted views fix it. The twin's 75° field-of-view guess was badly off." },
-  { date: "2026-11-26", thread: "none", title: "Platform upgrade to LeRobot 0.7.0", result: "Servo access moved to the new SerialMotorsBus; both follower boards read correctly on the real robot.", learned: "Check register tables against the real servo model before trusting a driver swap." },
-  { date: "2026-11-24", thread: "none", title: "Safety review and hook hardening", result: "Fixed the review's P1s: sim runs are now identified by asking the service, approach paths are clearance-checked before the first command, and the motion hook blocks chained launches.", learned: "A URL can't tell sim from hardware on the robot itself." },
-  { date: "2026-11-13", thread: "T3", title: "Xbox thumbstick, overnight", result: "First real menu move at 00:52 (<b>3 of 4 pushes</b>). A later 8/8 was a false positive: touches landed 2.6 to 3.8 cm above the stick and pressed face buttons.", learned: "One success signal can lie. The TV can't tell a stick from a button. Root cause: calibration." },
-  { date: "2026-11-12", thread: "T2", title: "Servo bus survey", result: "Read-only scan of IDs 1 to 20 on every board at 1 Mbaud: <b>only 1 to 6 answer</b>. Wheels and head are silent.", learned: "Arms answering on the same bus points to unpowered or disconnected wheels, not a protocol problem." },
-  { date: "2026-11-10", thread: "T1", title: "Robot eyes", result: "Detection, depth and point clouds from the robot's cameras in the dashboard.", learned: "Point clouds used a 90° field-of-view guess, so calibration was needed before any 3D number could be trusted." },
-  { date: "2026-11-05", thread: "T1", title: "First move and a digital twin", result: "First gripper move, plus a live MuJoCo mirror in the dashboard with ghost pose → Go.", learned: "Wrist roll direction in the twin was unconfirmed against the real arm." },
-  { date: "2026-11-04", thread: "none", title: "See it remotely", result: "Cameras, servo health and host stats over Tailscale.", learned: "Everything later builds on one service owning the boards." },
-];
-
-const FINDINGS = [
-  { claim: "The twin's camera model was wrong by a factor of 1.8 in focal length.", ev: "Assumed f ≈ 313 px (75° vertical field of view); measured 557 px on the front camera, held-out error 0.43 px.", so: "Every projection from the twin was off. Calibrate each lens before trusting any 3D number." },
-  { claim: "A single success signal can report success for the wrong action.", ev: "8/8 TV menu changes, while the arm pressed face buttons 2.6 to 3.8 cm above the stick.", so: "Pair outcome signals with a direct check of where contact happened." },
-  { claim: "A URL can't tell sim from hardware on the robot.", ev: "127.0.0.1:8000 on the laptop is the real service; a name check also accepted localhost.evil.example.", so: "Ask the service what it is (/api/status) before skipping any safety step." },
-  { claim: "“No torque seen” is not “torque confirmed off”.", ev: "A silent arm board read as “safe” in the dashboard.", so: "Report unknown state as unknown." },
-  { claim: "Many failures were stale data served as if live.", ev: "Camera frames after disconnect, link status, last good values after the source died.", so: "Every reading needs an age, and a cutoff." },
-  { claim: "Tests passed while safety holes were open.", ev: "None of the server tests modelled a slow bus or a restart.", so: "Model the failure timing, not just the happy path." },
-  { claim: "Lens calibration is once per camera.", ev: "Intrinsics belong to the lens, not the mount. All five cameras are the same Innomaker model.", so: "Front's values can seed the others; only extrinsics change when a camera moves, and those are automated." },
-];
-
-const DECISIONS = [
-  ["2026-11-30", "Install the 557 px front fit", "Lowest held-out error (0.43 px) of three candidate fits.", "T1"],
-  ["2026-11-30", "Use OpenCV's interactive calibration tool", "The hand-rolled flow was too fiddly to hold a board through; the OpenCV tool shows coverage live.", "T1"],
-  ["2026-11-26", "Upgrade to LeRobot 0.7.0", "SerialMotorsBus replaces the deprecated Feetech bus; adds a policy server for remote GPU inference.", "T3"],
-  ["2026-11-24", "Motion only with Harsh present", "A hook blocks motion unless the session is attended; STOP is always allowed.", ""],
-  ["2026-11-19", "Park USD scenes", "Little value with one robot, one desk and MuJoCo. Revisit for a layered house map or Isaac Lab.", "T4"],
-  ["2026-11-17", "Defer an attendance switch in the server", "Small home robot, experimenting; the server's torque, step, dead-man and stall limits stay.", ""],
-  ["2026-11-13", "xle-home stays the only owner of the servo ports", "ROS talks to it through a bridge node, so the dashboard and safety rules keep working.", "T2"],
-];
-
-const QUEUE = [
-  { t: "Move overhead_top off the shared USB port and re-aim it", d: "Frees bandwidth for the wrist camera; overhead_top currently points at the ceiling.", tags: [["s-warn", "Harsh"], ["s-accent", "T1"]] },
-  { t: "Wrist camera intrinsics + hand-eye", d: "Board taped to the desk, limp left arm guided through ~20 poses. Read-only. <code>calib_hand arm --squares-x 8 --squares-y 6 --square-m 0.026</code>", tags: [["s-warn", "Harsh"], ["s-accent", "T1"]] },
-  { t: "Whole-body alignment", d: "<code>calib_capture</code> moves the arm through planned poses, then <code>calib_fit --install</code>. Needs an attended session.", tags: [["s-warn", "Harsh · motion"], ["s-accent", "T1"]] },
-  { t: "Pick the first research goal", d: "Proposed: find an object and reach above it, sim then real.", tags: [["s-warn", "decision"], ["s-accent", "T3"]] },
-  { t: "Wheel servo wiring and power", d: "Then re-run the bus survey. Unblocks base driving and all of T2.", tags: [["s-warn", "Harsh"], ["s-accent", "T2"]] },
-  { t: "Nav2 in sim", d: "Drivable base + simulated lidar + Nav2/slam_toolbox in Docker + bridge. Choose own sim vs dimos.", tags: [["s-idle", "decision"], ["s-accent", "T2"]] },
-  { t: "NVIDIA driver on the laptop", d: "Needs sudo. Models at real frame rates; local policy inference.", tags: [["s-warn", "Harsh"], ["s-accent", "T3"]] },
+  { date: "2026-11-30", p: "align", title: "Front camera lens calibration", result: "OpenCV interactive calibration with an 8×6 ChArUco board (26 mm squares). Converged once the board was tilted: <b>f = 557.3 px, RMS 0.31 px</b>.", learned: "Tilted views pin down focal length. The twin's guess (about 313 px) was badly off." },
+  { date: "2026-11-26", p: "platform", title: "Upgrade to LeRobot 0.7.0", result: "Servo access moved to the new SerialMotorsBus; both follower boards read correctly on the real robot.", learned: "Check register tables against the real servo before trusting a driver swap." },
+  { date: "2026-11-24", p: "platform", title: "Safety review and hook hardening", result: "Sim runs are identified by asking the service, approach paths are clearance-checked before the first command, and the motion hook blocks chained launches.", learned: "A URL can't tell sim from hardware on the robot itself." },
+  { date: "2026-11-13", p: "manip", title: "Xbox thumbstick, overnight", result: "First real menu move at 00:52 (<b>3 of 4 pushes</b>). A later 8/8 was a false positive: touches landed 2.6 to 3.8 cm above the stick.", learned: "One success signal can lie. The root cause was calibration." },
+  { date: "2026-11-12", p: "nav", title: "Servo bus survey", result: "Read-only scan of IDs 1 to 20 on every board: <b>only 1 to 6 answer</b>.", learned: "Arms answer on the same bus, so the wheels are likely unpowered or disconnected." },
+  { date: "2026-11-10", p: "align", title: "Robot eyes", result: "Detection, depth and point clouds in the dashboard.", learned: "Point clouds used a guessed lens, so 3D numbers needed calibration first." },
+  { date: "2026-11-05", p: "align", title: "First move and a digital twin", result: "First gripper move, plus a live MuJoCo mirror in the dashboard.", learned: "Wrist roll direction in the twin was still unconfirmed." },
+  { date: "2026-11-04", p: "platform", title: "See it remotely", result: "Cameras, servo health and host stats over Tailscale.", learned: "Everything later builds on one service owning the boards." },
 ];
 
 const RIG = [
   { kind: "Arm", name: "Left follower", st: ["s-ok", "online"], p: "6 × STS3215, position mode. Joint ranges captured.", spec: "board 5B14115335 · 12.2 V" },
   { kind: "Arm", name: "Right follower", st: ["s-ok", "online"], p: "6 × STS3215. Elbow reads 3024, just past its 3022 limit.", spec: "board 5B14032551 · 12.1 V" },
   { kind: "Arm", name: "Leader (SO-101)", st: ["s-idle", "unplugged"], p: "For teleop and dataset recording later.", spec: "board3 · 7.2 V" },
-  { kind: "Base", name: "Wheels", st: ["s-bad", "not answering"], p: "IDs 7 to 9 expected on the right bus; nothing answers.", spec: "blocks T2" },
+  { kind: "Base", name: "Wheels", st: ["s-bad", "not answering"], p: "IDs 7 to 9 expected on the right bus.", spec: "blocks navigation" },
   { kind: "Head", name: "Pan / tilt", st: ["s-bad", "not answering"], p: "IDs 7 and 8 expected on the left bus.", spec: "wiring or power" },
-  { kind: "Camera", name: "front", st: ["s-ok", "calibrated"], p: "Lens calibrated 30 Nov. f = 557 px, RMS 0.31 px.", spec: "640×480 · usb 5.3.4.2" },
-  { kind: "Camera", name: "left_wrist", st: ["s-warn", "no bandwidth"], p: "Shares laptop port 5 with front and overhead_top.", spec: "usb 5.3.4.4" },
-  { kind: "Camera", name: "overhead_top", st: ["s-warn", "knocked"], p: "Points at the ceiling; mount likely bumped.", spec: "usb 5.2 · rot 180" },
+  { kind: "Camera", name: "front", st: ["s-ok", "calibrated"], p: "f = 557 px, RMS 0.31 px.", spec: "640×480" },
+  { kind: "Camera", name: "left_wrist", st: ["s-warn", "no bandwidth"], p: "Shares laptop port 5 with two other cameras.", spec: "usb 5.3.4.4" },
+  { kind: "Camera", name: "overhead_top", st: ["s-warn", "knocked"], p: "Points at the ceiling.", spec: "usb 5.2" },
   { kind: "Camera", name: "overhead_side", st: ["s-ok", "online"], p: "Not yet calibrated.", spec: "rot 90" },
-  { kind: "Camera", name: "tv", st: ["s-ok", "online"], p: "Watches the TV; can't read the screen in daylight.", spec: "rot 180" },
-  { kind: "Compute", name: "MSI GS66 laptop", st: ["s-warn", "GPU idle"], p: "RTX 2070 Super Max-Q with no driver loaded. CPU idles near 78 °C.", spec: "Ubuntu 24.04 · Tailscale" },
-  { kind: "Software", name: "xle-home", st: ["s-ok", "stable"], p: "FastAPI service, React dashboard, MuJoCo twin, sim service on :8100.", spec: "LeRobot 0.7.0" },
+  { kind: "Camera", name: "tv", st: ["s-ok", "online"], p: "Can't read the screen in daylight.", spec: "rot 180" },
+  { kind: "Compute", name: "MSI GS66 laptop", st: ["s-warn", "GPU idle"], p: "RTX 2070 Super Max-Q, no driver loaded.", spec: "Ubuntu 24.04 · Tailscale" },
+  { kind: "Software", name: "xle-home", st: ["s-ok", "stable"], p: "Robot service, dashboard, MuJoCo twin, sim service.", spec: "LeRobot 0.7.0" },
 ];
 
-const GLOSS = [
-  ["ChArUco", "board", "A chessboard with ArUco markers in the white squares, so corners can be found even when the board is partly hidden."],
-  ["Intrinsics", "K, dist", "A lens's focal length, optical centre and distortion. Measured once per camera."],
-  ["Extrinsics", "", "Where a camera sits and points relative to something else. Changes whenever the camera moves."],
-  ["Hand-eye calibration", "", "Solving for the fixed transform between a camera and the arm it is mounted on, from many paired poses."],
-  ["Reprojection error", "px", "Distance between where a model predicts a known point lands in the image and where it was seen."],
-  ["FK / IK", "", "Forward kinematics: joint angles to tip pose. Inverse kinematics: desired tip pose to joint angles."],
-  ["STS3215 ticks", "0 to 4095", "Feetech servo position units: 4096 per revolution, about 0.088° each."],
-  ["Lease", "", "Time-limited permission to move; any STOP or missed heartbeat voids it."],
-  ["Dead-man heartbeat", "", "A signal the controller must keep sending; if it stops, motion stops."],
-  ["Digital twin", "MuJoCo", "A physics model of the robot that mirrors the real one, used to plan and rehearse moves."],
-  ["Nav2", "ROS 2", "The standard ROS 2 navigation stack: planners, controllers and recovery behaviours."],
-  ["slam_toolbox / AMCL", "", "Building a 2D map from lidar, and localizing in a saved map."],
-  ["cmd_vel", "", "The ROS topic carrying velocity commands to a mobile base."],
-  ["ACT", "policy", "Action Chunking with Transformers: an imitation-learning policy that predicts short action sequences."],
-  ["LeRobotDataset", "", "HuggingFace LeRobot's format for recorded robot episodes (video + joint states + actions)."],
-  ["Policy server", "LeRobot 0.7", "Runs a policy on a remote GPU and streams actions to the robot."],
+const LIB = [
+  { kind: "post", title: "OpenCV interactive camera calibration", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", p: "align", insight: "Live feedback on coverage makes lens calibration converge; tilted board views pin down the focal length.", action: "Reuse it for the wrist and overhead cameras.", created: "2026-11-30" },
+  { kind: "repo", title: "LeRobot 0.7.0 release", url: "https://github.com/huggingface/lerobot", p: "manip", insight: "A policy server runs inference on a remote GPU and streams actions to the robot.", action: "Run a pretrained SO-101 policy through it on a cloud GPU, in sim first.", created: "2026-11-26" },
+  { kind: "paper", title: "Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation", url: "https://arxiv.org/abs/2611.04492", p: "world", insight: "An action-conditioned 3D world model that trains policies transferring to real SO-101 arms.", action: "List what it needs that we lack.", created: "2026-11-14" },
 ];
+const INBOX = "https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX";
 
-const LEFT_ARM = [ // survey 2026-11-12, STS3215 ticks
+const LEFT_ARM = [
   ["shoulder_pan", 2186, 1187, 3299], ["shoulder_lift", 2262, 839, 3291], ["elbow_flex", 2195, 832, 3110],
   ["wrist_flex", 2622, 849, 3283], ["wrist_roll", 861, 111, 3983], ["gripper", 1390, 1251, 2843],
-];
-
-const NAV = [
-  ["Notebook", [["overview", "Overview"], ["threads", "Research threads", THREADS.length], ["experiments", "Experiment log", EXPERIMENTS.length], ["findings", "Findings", FINDINGS.length]]],
-  ["Practice", [["library", "Learning library", "lib"], ["next", "Next steps", QUEUE.length], ["decisions", "Decision log", DECISIONS.length]]],
-  ["Reference", [["rig", "The rig", RIG.length], ["glossary", "Glossary", GLOSS.length]]],
 ];
 
 /* ───────────────────────── helpers ───────────────────────── */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const chip = ([cls, txt]) => `<span class="chip ${cls}">${esc(txt)}</span>`;
-const fmtDate = iso => { const d = new Date(iso + (iso.length === 10 ? "T12:00:00" : "")); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
-const threadBy = id => THREADS.find(t => t.id === id);
-const secHead = (title, meta) => `<div class="sec-head"><h2>${title}</h2>${meta ? `<span class="meta">${meta}</span>` : ""}</div>`;
+const fmtDate = iso => { const d = new Date(iso + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+const proj = id => PROJECTS.find(p => p.id === id);
 const pageHead = (eyebrow, title, lede) => `<header><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</header>`;
+const secHead = (title, meta) => `<div class="sec-head"><h2>${title}</h2>${meta ? `<span class="meta">${meta}</span>` : ""}</div>`;
+const ptag = p => `<span class="ptag"><span class="pdot" style="background:${p.color}"></span>${esc(p.name)}</span>`;
+
+function stats(pid) {
+  const cs = CARDS.filter(c => c.p === pid);
+  const n = k => cs.filter(c => c.col === k).length;
+  return { total: cs.length, done: n("done"), doing: n("doing"), blocked: n("blocked"), todo: n("todo") };
+}
+function status(pid) {
+  const s = stats(pid);
+  if (s.doing) return ["s-warn", "in progress"];
+  if (s.blocked) return ["s-bad", "blocked"];
+  if (s.todo) return ["s-idle", s.done ? "queued" : "not started"];
+  return ["s-ok", "done"];
+}
+function bar(pid) {
+  const s = stats(pid), w = k => s.total ? (s[k] / s.total * 100).toFixed(1) : 0;
+  return `<div class="pbar" role="img" aria-label="${s.done} of ${s.total} tasks done">
+    <span style="width:${w("done")}%;background:var(--ok)"></span><span style="width:${w("doing")}%;background:var(--warn)"></span><span style="width:${w("blocked")}%;background:var(--bad)"></span>
+  </div><div class="pbar-k"><span>${s.done} of ${s.total} done</span><span>${s.blocked ? `${s.blocked} blocked` : ""}</span></div>`;
+}
 
 /* ───────────────────────── views ───────────────────────── */
 function servoStrip() {
@@ -512,184 +536,138 @@ function servoStrip() {
         <span class="pos" style="left:${v / 40.96}%"></span>
       </div><span class="jv">${v}</span></div>`).join("");
   return `<div class="strip">
-    <div class="strip-head"><span>LEFT ARM · JOINT POSITIONS</span><span>survey 12 Nov · torque off</span></div>
+    <div class="strip-head"><span>LEFT ARM · JOINT POSITIONS</span><span>survey 12 Nov</span></div>
     ${rows}
     <div class="strip-foot"><span>0</span><span>STS3215 ticks · shaded = soft limits</span><span>4095</span></div>
   </div>`;
 }
 
-function threadCard(t) {
-  return `<a class="thread" href="#${t.slug}">
-    <div class="thread-top"><span class="tid">${t.id} · ${esc(t.title)}</span>${chip(t.status)}</div>
-    <p class="q">${esc(t.question)}</p>
-    <dl class="nn"><dt>Now</dt><dd>${esc(t.now)}</dd><dt>Next</dt><dd>${esc(t.next)}</dd></dl>
+function projectCard(p) {
+  const doing = CARDS.filter(c => c.p === p.id && c.col === "doing")[0] || CARDS.filter(c => c.p === p.id && c.col === "blocked")[0] || CARDS.filter(c => c.p === p.id && c.col === "todo")[0];
+  return `<a class="thread" href="#p-${p.id}">
+    <div class="thread-top">${ptag(p)}${chip(status(p.id))}</div>
+    <p class="pgoal">${esc(p.goal)}</p>
+    ${bar(p.id)}
+    ${doing ? `<p class="small muted"><span class="mono" style="font-size:10.5px;letter-spacing:.06em;text-transform:uppercase">${COLS.find(c => c[0] === doing.col)[1]}</span> · ${esc(doing.t)}</p>` : ""}
   </a>`;
 }
 
+function kcard(c, showProject = true) {
+  const p = proj(c.p);
+  return `<div class="kcard" style="--pc:${p.color}">
+    <div class="kt">${esc(c.t)}</div>
+    ${c.note ? `<p class="kn">${esc(c.note)}</p>` : ""}
+    <div class="kf">${showProject ? ptag(p) : "<span></span>"}<span class="who">${c.date ? fmtDate(c.date) + " · " : ""}${esc(c.who)}</span></div>
+  </div>`;
+}
+
+let boardFilter = "all";
+function boardHTML(cards, showProject = true) {
+  return `<div class="boardwrap"><div class="board">${COLS.map(([k, l]) => {
+    const cs = cards.filter(c => c.col === k);
+    return `<section class="kcol" data-col="${k}"><div class="kh"><span>${l}</span><span class="n">${cs.length}</span></div>
+      ${cs.length ? cs.map(c => kcard(c, showProject)).join("") : `<p class="kempty">Nothing here</p>`}</section>`;
+  }).join("")}</div></div>`;
+}
+
 const V = {};
-V.overview = () => `
+V.overview = () => {
+  const active = CARDS.filter(c => c.col === "doing" || c.col === "blocked");
+  return `
   <section class="hero">
     <div>
       <div class="eyebrow">Research notebook · XLeRobot home lab</div>
       <h1>Teaching a low-cost robot to be <em>useful</em> at home.</h1>
-      <p class="statement">I study how far a low-cost, two-arm mobile robot can get toward useful household work when its <b>simulation is honest about reality</b>. Each thread below is a question, a hypothesis, and the evidence so far. Each experiment ends with what it taught me.</p>
+      <p class="statement">Five projects, one robot. Each project has a goal, a board of tasks, and a log of what every experiment taught me.</p>
     </div>
     ${servoStrip()}
   </section>
-  <div class="stats">
-    <div class="stat"><div class="v">${THREADS.length}</div><div class="k">research threads</div></div>
-    <div class="stat"><div class="v">${EXPERIMENTS.length}</div><div class="k">logged experiments</div></div>
-    <div class="stat"><div class="v">${FINDINGS.length}</div><div class="k">findings</div></div>
-    <div class="stat"><div class="v" id="libCount">0</div><div class="k">library entries</div></div>
-  </div>
   <section class="section">
-    ${secHead("Research threads", "Now / Next")}
-    <div class="threads">${THREADS.map(threadCard).join("")}</div>
+    ${secHead("Projects", `<a class="backlink" href="#projects">All projects</a>`)}
+    <div class="threads">${PROJECTS.map(projectCard).join("")}</div>
   </section>
   <section class="section">
-    ${secHead("Up next", `<a class="backlink" href="#next">All ${QUEUE.length} steps →</a>`)}
-    <div class="queue">${QUEUE.slice(0, 3).map(queueItem).join("")}</div>
+    ${secHead("In progress and blocked", `<a class="backlink" href="#board">Open the board</a>`)}
+    <div class="klist">${active.map(c => kcard(c)).join("")}</div>
   </section>
   <section class="section">
-    ${secHead("Latest finding", `<a class="backlink" href="#findings">All findings →</a>`)}
-    <div class="findings">${findingCard(FINDINGS[0], 0)}</div>
+    ${secHead("Latest experiments", `<a class="backlink" href="#log">Full log</a>`)}
+    <div class="tl">${EXPERIMENTS.slice(0, 3).map(tlItem).join("")}</div>
   </section>`;
+};
 
-V.threads = () => `
-  ${pageHead("Research threads", "Four open questions", "Ordered by priority. Each one has a falsifiable hypothesis and the measurements that would settle it.")}
-  <div class="threads">${THREADS.map(threadCard).join("")}</div>`;
+V.projects = () => `
+  ${pageHead("Projects", "What I'm working on", "In priority order. Progress comes from each project's tasks on the board.")}
+  <div class="threads">${PROJECTS.map(projectCard).join("")}</div>`;
 
-function threadView(t) {
-  const exps = EXPERIMENTS.filter(e => e.thread === t.id);
+function projectView(p) {
+  const exps = EXPERIMENTS.filter(e => e.p === p.id);
+  const lib = LIB.filter(l => l.p === p.id);
   return `
-  <a class="backlink" href="#threads">← All threads</a>
-  ${pageHead(`${t.id} · ${chip(t.status)}`, esc(t.title), "")}
+  <a class="backlink" href="#projects">← All projects</a>
+  ${pageHead(`Project ${p.priority} · ${chip(status(p.id))}`, esc(p.name), esc(p.goal))}
   <div class="td">
     <div class="td-main">
-      <p class="q" style="font-size:22px">${esc(t.question)}</p>
-      <div class="section"><h3>Why it matters</h3><p class="muted">${esc(t.why)}</p></div>
-      <div class="section"><h3>Hypothesis</h3><p style="border-left:2px solid var(--accent);padding-left:14px;color:var(--ink-soft)">${esc(t.hypothesis)}</p></div>
-      <div class="section"><h3>Evidence so far</h3><ul class="clean">${t.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>
-      ${exps.length ? `<div class="section"><h3>Experiments</h3><div class="tl">${exps.map(tlItem).join("")}</div></div>` : ""}
+      <div class="section">${secHead("Tasks", `${stats(p.id).done} of ${stats(p.id).total} done`)}${boardHTML(CARDS.filter(c => c.p === p.id), false)}</div>
+      ${exps.length ? `<div class="section">${secHead("Experiment log", "")}<div class="tl">${exps.map(tlItem).join("")}</div></div>` : ""}
     </div>
     <aside class="td-side">
-      <div class="box"><h3>Now</h3><p>${esc(t.now)}</p></div>
-      <div class="box"><h3>Next</h3><p>${esc(t.next)}</p></div>
-      ${t.metrics.length ? `<div class="box"><h3>Success looks like</h3>${t.metrics.map(([k, v]) => `<div class="metric"><span>${esc(k)}</span><span class="mv">${esc(v)}</span></div>`).join("")}</div>` : ""}
-      <div class="box"><h3>Open questions</h3><ul class="clean">${t.open.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
-      <div class="box" id="threadLib" data-thread="${t.id}"><h3>From the library</h3><p class="note">Loading entries tagged ${t.id}…</p></div>
+      <div class="box"><h3>Why</h3><p>${esc(p.why)}</p></div>
+      ${p.success.length ? `<div class="box"><h3>Done when</h3>${p.success.map(([k, v]) => `<div class="metric"><span>${esc(k)}</span><span class="mv">${esc(v)}</span></div>`).join("")}</div>` : ""}
+      ${p.questions.length ? `<div class="box"><h3>Open questions</h3><ul class="clean">${p.questions.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>` : ""}
+      ${p.decisions.length ? `<div class="box"><h3>Decisions</h3>${p.decisions.map(([d, t]) => `<div class="metric"><span>${esc(t)}</span><span class="mv">${esc(d)}</span></div>`).join("")}</div>` : ""}
+      ${lib.length ? `<div class="box"><h3>Reading</h3><ul class="clean">${lib.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a></li>`).join("")}</ul></div>` : ""}
     </aside>
   </div>`;
 }
 
+V.board = () => `
+  ${pageHead("Board", "Every task, every project", "")}
+  <div class="filters" id="bfilters">${[["all", "All projects"], ...PROJECTS.map(p => [p.id, p.name])].map(([k, l]) => `<button type="button" class="fbtn" data-f="${k}" aria-pressed="${boardFilter === k}">${esc(l)}</button>`).join("")}</div>
+  <div id="boardMount">${boardHTML(CARDS.filter(c => boardFilter === "all" || c.p === boardFilter))}</div>`;
+
 function tlItem(e) {
+  const p = proj(e.p);
   return `<div class="tl-item">
     <div class="tl-date">${fmtDate(e.date)}</div><div class="tl-axis"></div>
     <div class="tl-body">
-      <div class="tl-title"><h3>${esc(e.title)}</h3>${e.thread !== "none" ? `<a class="chip s-accent" href="#${threadBy(e.thread).slug}" style="text-decoration:none">${e.thread}</a>` : `<span class="chip s-idle">platform</span>`}</div>
+      <div class="tl-title"><h3>${esc(e.title)}</h3><a href="#p-${p.id}" style="text-decoration:none">${ptag(p)}</a></div>
       <p class="tl-res">${e.result}</p>
       <p class="tl-learn">${esc(e.learned)}</p>
     </div></div>`;
 }
-V.experiments = () => `
+V.log = () => `
   ${pageHead("Experiment log", "What I tried, what happened", "Newest first. Every entry ends with what it taught me.")}
   <div class="tl">${EXPERIMENTS.map(tlItem).join("")}</div>`;
 
-function findingCard(f, i) {
-  return `<div class="finding"><div class="fid">F${String(i + 1).padStart(2, "0")}</div><div>
-    <div class="claim">${esc(f.claim)}</div>
-    <p class="ev">${esc(f.ev)}</p>
-    <p class="so"><b>So</b> ${esc(f.so)}</p></div></div>`;
-}
-V.findings = () => `
-  ${pageHead("Findings", "Claims I'd defend", "Each one is backed by an experiment. These are the things worth carrying into the next project.")}
-  <div class="findings">${FINDINGS.map(findingCard).join("")}</div>`;
-
-function queueItem(q) {
-  return `<div class="qi"><div><div class="qt">${esc(q.t)}</div><p class="qd">${q.d}</p></div><div class="tags">${q.tags.map(chip).join("")}</div></div>`;
-}
-V.next = () => `
-  ${pageHead("Next steps", "The queue", "In order. The top item unblocks the ones below it.")}
-  <div class="queue">${QUEUE.map(queueItem).join("")}</div>`;
-
-V.decisions = () => `
-  ${pageHead("Decision log", "Why things are the way they are", "So I can revisit a choice with its original reasoning in front of me.")}
-  <div class="tablewrap"><table>
-    <thead><tr><th>Date</th><th>Decision</th><th>Reasoning</th><th>Thread</th></tr></thead>
-    <tbody>${DECISIONS.map(([d, t, w, th]) => `<tr><td class="date">${fmtDate(d)}</td><td class="nm">${esc(t)}</td><td>${esc(w)}</td><td class="num">${th}</td></tr>`).join("")}</tbody>
-  </table></div>`;
+V.library = () => `
+  ${pageHead("Library", "Things I watched and read", "The link, the one insight, and the next step it suggests.")}
+  <a class="capture" href="${INBOX}" target="_blank" rel="noopener" style="text-decoration:none">
+    <div class="capture-head"><h2>Capture something new ↗</h2><span class="note">Opens the private inbox on claude.ai</span></div>
+  </a>
+  <div class="lib">${LIB.map(it => { const p = proj(it.p); return `<article class="li">
+    <div class="li-top"><span class="li-kind">${esc(it.kind)}</span>${ptag(p)}</div>
+    <h3><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a></h3>
+    <p class="ins">${esc(it.insight)}</p>
+    ${it.action ? `<p class="act">${esc(it.action)}</p>` : ""}
+    <div class="li-foot"><span>${fmtDate(it.created)}</span></div></article>`; }).join("")}</div>`;
 
 V.rig = () => `
-  ${pageHead("The rig", "Hardware, honestly", "Status is what was last measured, not what it should be.")}
+  ${pageHead("The rig", "Hardware status", "What was last measured, not what it should be.")}
   <div class="rig">${RIG.map(u => `<div class="unit">
     <div class="unit-top"><span class="kind">${esc(u.kind)}</span>${chip(u.st)}</div>
     <h3>${esc(u.name)}</h3><p>${esc(u.p)}</p><span class="spec">${esc(u.spec)}</span></div>`).join("")}</div>`;
 
-V.glossary = () => `
-  ${pageHead("Glossary", "Terms of art", "")}
-  <dl class="gloss">${GLOSS.map(([t, s, d]) => `<div class="g"><dt>${esc(t)}${s ? `<span>${esc(s)}</span>` : ""}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`;
-
-V.library = () => `
-  ${pageHead("Learning library", "Everything I watch, read and learn", "The link, the one insight, the thread it feeds, and the next step it suggests, so learning turns into experiments.")}
-  <a class="capture" href="https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX" target="_blank" rel="noopener" style="text-decoration:none">
-    <div class="capture-head"><h2>Capture something new ↗</h2><span class="note">Opens the private inbox on claude.ai</span></div>
-    <p class="muted small">New entries land in the inbox first, then get filed here with their thread and next step.</p>
-  </a>
-  <section class="section">
-    <div class="sec-head"><h2>Library</h2><div class="filters" id="filters"></div></div>
-    <div class="lib" id="lib"></div>
-  </section>`;
-
-/* ───────────────────────── library (static) ───────────────────────── */
-const LIB = [
-  { id: "opencv-interactive-calib", kind: "post", title: "OpenCV interactive camera calibration", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", thread: "T1", insight: "Live feedback on coverage and confidence makes lens calibration converge; tilted board views are what pin down the focal length.", action: "Reuse it for the wrist and overhead cameras; seed them with front's values since they're the same model.", status: "tried", created: "2026-11-30" },
-  { id: "lerobot-0-7", kind: "repo", title: "LeRobot 0.7.0 release", url: "https://github.com/huggingface/lerobot", thread: "T3", insight: "SerialMotorsBus replaces the Feetech bus; a policy server runs inference on a remote GPU and streams actions to the robot.", action: "Run a pretrained SO-101 policy through the policy server on a cloud GPU, in sim first.", status: "tried", created: "2026-11-26" },
-  { id: "world-sim-2611-04492", kind: "paper", title: "Hybrid Particle-Voxel Dynamics for Multimodal 3D World Simulation", url: "https://arxiv.org/abs/2611.04492", thread: "T4", insight: "An action-conditioned 3D world model (Gaussian particles) that renders novel views at 50+ FPS and trains policies that transfer to real SO-101 arms.", action: "List what it needs that we lack: 3D observations from our 2 mono cameras, recorded datasets, a working GPU.", status: "filed", created: "2026-11-14" },
-];
-let filter = "all";
-const STATUSES = [["inbox", "s-warn"], ["filed", "s-idle"], ["tried", "s-ok"]];
-
-function libCard(it) {
-  const st = STATUSES.find(s => s[0] === it.status) || STATUSES[0];
-  const th = threadBy(it.thread);
-  return `<article class="li">
-    <div class="li-top"><span class="li-kind">${esc(it.kind)}${th ? ` · ${th.id}` : ""}</span><span class="chip ${st[1]}">${esc(st[0])}</span></div>
-    <h3>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a>` : esc(it.title)}</h3>
-    ${it.insight ? `<p class="ins">${esc(it.insight)}</p>` : ""}
-    ${it.action ? `<p class="act">${esc(it.action)}</p>` : ""}
-    <div class="li-foot"><span>${esc(fmtDate(it.created))}</span></div></article>`;
-}
-
-function renderLib() {
-  const c = document.getElementById("libCount"); if (c) c.textContent = LIB.length;
-  const nav = document.querySelector('[data-count="lib"]'); if (nav) nav.textContent = LIB.length;
-  const box = document.getElementById("lib");
-  if (box) {
-    const opts = [["all", "All"], ...STATUSES.map(([s]) => [s, s]), ...THREADS.map(t => [t.id, t.id])];
-    document.getElementById("filters").innerHTML = opts.map(([k, l]) => `<button type="button" class="fbtn" data-f="${k}" aria-pressed="${filter === k}">${esc(l)}</button>`).join("");
-    const items = LIB.filter(it => filter === "all" || it.status === filter || it.thread === filter);
-    box.innerHTML = items.length ? items.map(libCard).join("") : `<div class="empty">Nothing matches this filter.</div>`;
-  }
-  const tl = document.getElementById("threadLib");
-  if (tl) {
-    const items = LIB.filter(it => it.thread === tl.dataset.thread);
-    tl.innerHTML = `<h3>From the library</h3>` + (items.length ? `<ul class="clean">${items.map(it => `<li>${esc(it.title)}</li>`).join("")}</ul>` : `<p class="note">Nothing tagged ${tl.dataset.thread} yet.</p>`);
-  }
-}
-function wireLibrary() {
-  const f = document.getElementById("filters"); if (!f) return;
-  f.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; renderLib(); });
-}
-
 /* ───────────────────────── shell ───────────────────────── */
+const NAV = [["overview", "Overview"], ["projects", "Projects", PROJECTS.length], ["board", "Board", CARDS.filter(c => c.col !== "done").length], ["log", "Experiment log", EXPERIMENTS.length], ["library", "Library", LIB.length], ["rig", "The rig"]];
+
 function renderNav(active) {
-  document.getElementById("nav").innerHTML = NAV.map(([g, items]) => `
-    <div class="nav-group"><div class="nav-label">${g}</div>
-    ${items.map(([h, l, n]) => {
-      const cur = active === h || (h === "threads" && active.startsWith("t") && THREADS.some(t => t.slug === active));
-      const count = n === "lib" ? `<span class="n" data-count="lib"></span>` : n != null ? `<span class="n">${n}</span>` : "";
-      return `<a class="nav-link" href="#${h}" ${cur ? 'aria-current="page"' : ""}><span>${l}</span>${count}</a>`;
-    }).join("")}</div>`).join("");
+  document.getElementById("nav").innerHTML = `<div class="nav-group">${NAV.map(([h, l, n]) => {
+    const cur = active === h || (h === "projects" && active.startsWith("p-"));
+    return `<a class="nav-link" href="#${h}" ${cur ? 'aria-current="page"' : ""}><span>${l}</span>${n != null ? `<span class="n">${n}</span>` : ""}</a>`;
+  }).join("")}</div>
+  <div class="nav-group"><div class="nav-label" style="padding-top:14px">Projects</div>${PROJECTS.map(p =>
+    `<a class="nav-link" href="#p-${p.id}" ${active === "p-" + p.id ? 'aria-current="page"' : ""}><span class="ptag" style="font-size:13.5px"><span class="pdot" style="background:${p.color}"></span>${esc(p.name)}</span><span class="n">${stats(p.id).done}/${stats(p.id).total}</span></a>`).join("")}</div>`;
   document.getElementById("railStatus").innerHTML = `<div class="nav-label" style="padding:0 0 2px">Rig status</div>` +
     [["Arms", "s-ok", "2 / 3"], ["Cameras", "s-warn", "3 / 5"], ["Base", "s-bad", "down"], ["GPU", "s-warn", "no driver"]]
       .map(([l, c, v]) => `<div class="rs-row"><span class="dot ${c}" style="background:currentColor"></span><span class="lbl">${l}</span><span class="mono small muted">${v}</span></div>`).join("");
@@ -697,12 +675,17 @@ function renderNav(active) {
 
 function route() {
   let h = (location.hash || "").slice(1);
-  const t = THREADS.find(x => x.slug === h);
-  if (!t && !V[h]) h = "overview";
-  document.getElementById("main").innerHTML = `<div class="view">${t ? threadView(t) : V[h]()}</div>`;
-  renderNav(t ? t.slug : h);
-  if (h === "library") wireLibrary();
-  renderLib();
+  const p = h.startsWith("p-") ? proj(h.slice(2)) : null;
+  if (!p && !V[h]) h = "overview";
+  document.getElementById("main").innerHTML = `<div class="view${h === "board" ? " wide" : ""}">${p ? projectView(p) : V[h]()}</div>`;
+  renderNav(p ? "p-" + p.id : h);
+  const bf = document.getElementById("bfilters");
+  if (bf) bf.addEventListener("click", e => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    boardFilter = b.dataset.f;
+    bf.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.f === boardFilter)));
+    document.getElementById("boardMount").innerHTML = boardHTML(CARDS.filter(c => boardFilter === "all" || c.p === boardFilter));
+  });
   document.getElementById("rail").classList.remove("open");
   document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
   window.scrollTo(0, 0);
@@ -726,7 +709,6 @@ document.getElementById("menuBtn").addEventListener("click", () => {
   const r = document.getElementById("rail"); const open = r.classList.toggle("open");
   document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
 });
-
 document.getElementById("closeBtn").addEventListener("click", () => {
   document.getElementById("rail").classList.remove("open");
   document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
