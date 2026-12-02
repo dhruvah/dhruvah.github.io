@@ -108,13 +108,36 @@ ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid 
 .col { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ch { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); padding: 2px 4px 4px; }
 .ch .n { color: var(--faint); }
-.col[data-c="doing"] .ch span:first-child { color: var(--warn); }
-.col[data-c="blocked"] .ch span:first-child { color: var(--bad); }
-.col[data-c="done"] .ch span:first-child { color: var(--ok); }
+.col[data-c="explore"] .ch span:first-child { color: var(--accent); }
+.col[data-c="validate"] .ch span:first-child { color: var(--warn); }
+.col[data-c="deploy"] .ch span:first-child { color: var(--ok); }
+.col[data-c="parked"] .ch span:first-child { color: var(--faint); }
 .card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--qc); border-radius: 7px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
 .card .t { font-size: 14px; font-weight: 550; line-height: 1.35; }
 .card .m { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--faint); gap: 8px; }
-.col[data-c="done"] .card { opacity: .72; }
+.col[data-c="parked"] .card { opacity: .72; }
+a.card { text-decoration: none; color: inherit; }
+a.card:hover { border-color: var(--line-strong); }
+.card .o { font-size: 13px; color: var(--soft); }
+.tags, .pm { display: flex; flex-wrap: wrap; gap: 4px 10px; font-family: var(--mono); font-size: 10.5px; }
+/* project page */
+.back { margin: 20px 0 0; font-size: 13px; }
+.back a { color: var(--muted); text-decoration: none; }
+.pt { margin: 10px 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+.pm { align-items: center; font-size: 11px; }
+.ph { padding: 2px 8px; border-radius: 99px; background: var(--panel); color: var(--soft); text-transform: uppercase; letter-spacing: .05em; }
+.ph-explore { color: var(--accent); background: var(--accent-soft); }
+.ph-validate { color: var(--warn); background: var(--warn-soft); }
+.ph-deploy { color: var(--ok); background: var(--ok-soft); }
+.pg { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px 14px; margin-top: 20px; }
+.pk { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
+.pv a { overflow-wrap: anywhere; }
+.faint { color: var(--faint); }
+.sh { font-size: 13px; font-family: var(--mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin: 32px 0 0; }
+.plan { margin: 10px 0 0; padding-left: 20px; }
+.plan li { padding: 3px 0; }
+.pl-done { color: var(--muted); text-decoration: line-through; }
+.pl-doing::marker { color: var(--warn); }
 .none { font-size: 12.5px; color: var(--faint); padding: 4px; }
 
 @media (max-width: 620px) {
@@ -132,15 +155,20 @@ ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid 
   <header class="top">
     <div class="kicker"><span>Research · XLeRobot home lab</span><a href="../index.html">dhruvah.github.io</a></div>
     <h1>Research on a <em>low-cost</em> home robot.</h1>
-    <p class="sub">Projects on the robot, and the map of robotics they draw on.</p>
+    <p class="sub">Projects on the robot, from idea to deployment, and the map of robotics they draw on.</p>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
 </div>
 
 <script>
-/* ── data. status: toread · read · tried. AREAS follow the field map (reference); papers sit under an area; PROJECTS are the main work and draw on several areas. ── */
+/* ── data. status: toread · read · tried. PROJECTS are the main work, on a kanban by phase; AREAS follow the field map (reference) with papers under each. ── */
+/* A project moves Explore -> Validate when the demo works and success is written as a number,
+   Validate -> Deploy when it meets that number reliably. Parked keeps the demo and what was learned.
+   { id, n, phase: explore|validate|deploy|parked, areas: [area ids], obj, use, demo, metric, note,
+     plan: [{ t, s: todo|doing|done }] }   Log entries and papers may carry project: "<id>". */
 const PROJECTS = [];
+const PHASES = [["explore", "Explore"], ["validate", "Validate"], ["deploy", "Deploy"], ["parked", "Parked"]];
 
 const AREAS = [
   { id: "perception", n: "Perception", c: "#D0453F", now: "Front camera calibrated (f = 557 px). Wrist camera next." },
@@ -191,25 +219,6 @@ const LOG = [
   { d: "2026-11-05", area: "sim", t: "First move + digital twin", r: "Live MuJoCo mirror in the dashboard.", from: "MuJoCo: A physics engine for model-based control" },
 ];
 
-const COLS = [["todo", "To do"], ["doing", "Doing"], ["blocked", "Blocked"], ["done", "Done"]];
-const CARDS = [
-  { area: "perception", c: "doing", t: "Wrist camera calibration + hand-eye", who: "both" },
-  { area: "hardware", c: "blocked", t: "Move overhead_top off the shared USB port", who: "Harsh" },
-  { area: "kin", c: "todo", t: "Whole-body alignment", who: "both" },
-  { area: "perception", c: "todo", t: "Overhead camera lenses", who: "both" },
-  { area: "perception", c: "done", t: "Front camera lens calibration", who: "both" },
-  { area: "hardware", c: "blocked", t: "Wheel servo wiring and power", who: "Harsh" },
-  { area: "planning", c: "todo", t: "Nav2 in sim", who: "Claude" },
-  { area: "hardware", c: "todo", t: "Pick a 2D lidar", who: "Harsh" },
-  { area: "learning", c: "todo", t: "Pick the first task", who: "Harsh" },
-  { area: "sim", c: "todo", t: "Find + reach above, in sim", who: "Claude" },
-  { area: "agents", c: "todo", t: "Scope an ENPIRE-style loop on the twin", who: "both" },
-  { area: "data", c: "done", t: "LeRobot 0.7.0 upgrade", who: "Claude" },
-  { area: "wm", c: "todo", t: "Read the world-model paper", who: "Harsh" },
-  { area: "hardware", c: "blocked", t: "NVIDIA driver on the laptop", who: "Harsh" },
-  { area: "", c: "done", t: "Safety review fixes", who: "Claude" },
-];
-
 const INBOX = "https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX";
 
 /* ── render ── */
@@ -220,8 +229,26 @@ const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: 
 let pf = "all";
 
 function projects() {
-  if (!PROJECTS.length) return `<p class="empty">No projects yet. They'll go here, each drawing on several areas of the <a href="#map">map</a>.</p>`;
-  return "";
+  return `<div class="boardwrap"><div class="board">${PHASES.map(([k, l]) => {
+    const ps = PROJECTS.filter(p => p.phase === k);
+    return `<section class="col" data-c="${k}"><div class="ch"><span>${l}</span><span class="n">${ps.length}</span></div>
+      ${ps.length ? ps.map(p => `<a class="card" href="#project/${esc(p.id)}" style="--qc:${ar((p.areas || [])[0]).c}"><div class="t">${esc(p.n)}</div>${p.obj ? `<div class="o">${esc(p.obj)}</div>` : ""}<div class="tags">${(p.areas || []).map(id => `<span style="color:${ar(id).c}">${esc(ar(id).n)}</span>`).join("")}</div></a>`).join("") : `<p class="none">Nothing here</p>`}</section>`;
+  }).join("")}</div></div>` + (PROJECTS.length ? "" : `<p class="empty">No projects yet. Each one starts in Explore and draws on several areas of the <a href="#map">map</a>.</p>`);
+}
+
+function project(id) {
+  const p = PROJECTS.find(x => x.id === id);
+  if (!p) return `<p class="empty">No such project. <a href="#projects">Back to projects</a></p>`;
+  const row = (k, v) => v ? `<div class="pk">${k}</div><div class="pv">${v}</div>` : "";
+  const ps = PAPERS.filter(x => x.project === id), ls = LOG.filter(x => x.project === id);
+  return `<p class="back"><a href="#projects">← Projects</a></p>
+    <h2 class="pt">${esc(p.n)}</h2>
+    <p class="pm"><span class="ph ph-${p.phase}">${esc((PHASES.find(x => x[0] === p.phase) || ["", p.phase])[1])}</span>${(p.areas || []).map(a => `<span style="color:${ar(a).c}">${esc(ar(a).n)}</span>`).join("")}</p>
+    <div class="pg">${row("Objective", esc(p.obj))}${row("Use case", esc(p.use))}${row("Demo", p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">${esc(p.demo)}</a>` : "")}
+      ${row("Success", p.metric ? esc(p.metric) : (p.phase === "explore" ? `<span class="faint">Not set yet. Writing it as a number moves this to Validate.</span>` : ""))}${row("Note", esc(p.note))}</div>
+    ${(p.plan || []).length ? `<h3 class="sh">Plan</h3><ul class="plan">${p.plan.map(x => `<li class="pl-${x.s}">${esc(x.t)}</li>`).join("")}</ul>` : ""}
+    ${ls.length ? `<h3 class="sh">Log</h3><ul class="log">${ls.map(logItem).join("")}</ul>` : ""}
+    ${ps.length ? `<h3 class="sh">Papers</h3><ul class="plan">${ps.map(x => `<li>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</li>`).join("")}</ul>` : ""}`;
 }
 
 function map() {
@@ -241,35 +268,35 @@ function map() {
   }).join("") + `<a class="add" href="${INBOX}" target="_blank" rel="noopener">Add a paper or video to the inbox ↗</a>`;
 }
 
-function log() {
-  return `<ul class="log">${LOG.map(e => `<li class="le"><span class="ld">${fmt(e.d)}</span><div>
-    <div class="lt">${e.link ? `<a href="${e.link}">${esc(e.t)}</a>` : esc(e.t)}<span class="qtag" style="color:${ar(e.area).c}">${esc(ar(e.area).n)}</span></div>
+function logItem(e) {
+  const pj = e.project && PROJECTS.find(x => x.id === e.project);
+  const tag = pj ? `<a class="qtag" href="#project/${esc(pj.id)}" style="color:${ar((pj.areas || [])[0]).c}">${esc(pj.n)}</a>` : `<span class="qtag" style="color:${ar(e.area).c}">${esc(ar(e.area).n)}</span>`;
+  return `<li class="le"><span class="ld">${fmt(e.d)}</span><div>
+    <div class="lt">${e.link ? `<a href="${e.link}">${esc(e.t)}</a>` : esc(e.t)}${tag}</div>
     <div class="lr">${esc(e.r)}</div>
-    ${e.from ? `<div class="lf">From: <a href="#map">${esc(e.from)}</a></div>` : ""}</div></li>`).join("")}</ul>`;
+    ${e.from ? `<div class="lf">From: <a href="#map">${esc(e.from)}</a></div>` : ""}</div></li>`;
 }
 
-function board() {
-  return `<div class="boardwrap"><div class="board">${COLS.map(([k, l]) => {
-    const cs = CARDS.filter(c => c.c === k);
-    return `<section class="col" data-c="${k}"><div class="ch"><span>${l}</span><span class="n">${cs.length}</span></div>
-      ${cs.length ? cs.map(c => `<div class="card" style="--qc:${ar(c.area).c}"><div class="t">${esc(c.t)}</div><div class="m"><span>${esc(ar(c.area).n)}</span><span>${esc(c.who)}</span></div></div>`).join("") : `<p class="none">Nothing here</p>`}</section>`;
-  }).join("")}</div></div>`;
-}
+function log() { return `<ul class="log">${LOG.map(logItem).join("")}</ul>`; }
 
-const VIEWS = { projects, map, log, board };
-const LABELS = [["projects", "Projects"], ["map", "Map"], ["log", "Log"], ["board", "Board"]];
+const VIEWS = { projects, map, log };
+const LABELS = [["projects", "Projects"], ["map", "Map"], ["log", "Log"]];
 const THEMES = ["system", "light", "dark"];
 let theme = "system";
 try { theme = localStorage.getItem("xle-theme") || "system"; } catch {}
 
 function route() {
   let h = location.hash.slice(1);
-  if (h === "papers") h = "map";
-  if (!VIEWS[h]) h = "projects";
-  document.getElementById("tabs").innerHTML = LABELS.map(([k, l]) => `<a href="#${k}" ${k === h ? 'aria-current="page"' : ""}>${l}</a>`).join("") +
+  let arg = "";
+  if (h.startsWith("project/")) { arg = decodeURIComponent(h.slice(8)); h = "project"; }
+  else if (h === "papers") h = "map";
+  else if (h === "board") h = "projects";
+  else if (!VIEWS[h]) h = "projects";
+  document.getElementById("tabs").innerHTML = LABELS.map(([k, l]) => `<a href="#${k}" ${k === h || (h === "project" && k === "projects") ? 'aria-current="page"' : ""}>${l}</a>`).join("") +
     `<span class="sp"></span><button type="button" id="th">${theme}</button>`;
-  document.getElementById("wrap").classList.toggle("wide", h === "board");
-  document.getElementById("main").innerHTML = VIEWS[h]();
+  document.getElementById("wrap").classList.toggle("wide", h === "projects");
+  document.getElementById("main").innerHTML = h === "project" ? project(arg) : VIEWS[h]();
+  window.scrollTo(0, 0);
   document.getElementById("th").onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem("xle-theme", theme); } catch {} applyTheme(); route(); };
   const f = document.getElementById("pf");
   if (f) f.onclick = e => { const b = e.target.closest("[data-f]"); if (b) { pf = b.dataset.f; route(); } };
