@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 <style>
-/* Layout: one narrow reading column, like a paper. Questions are section heads; papers are a numbered reference list under each. */
+/* Layout: one narrow reading column, like a paper. Areas of the field are section heads; papers are a numbered reference list under each. */
 :root {
   --bg: #FCFCFA; --card: #FFFFFF; --panel: #F3F3EF; --line: #E6E6E0; --line-strong: #D2D2CA;
   --ink: #111110; --soft: #3A3A37; --muted: #6E6E68; --faint: #A3A39C;
@@ -71,10 +71,10 @@ nav.tabs button:hover { color: var(--ink); }
 
 /* questions + papers */
 .q { margin-top: 34px; }
-.qh { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: baseline; }
+.qh { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 3px solid var(--qc); }
 .qid { font-family: var(--mono); font-size: 13px; font-weight: 500; }
 .qt { font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.3; margin: 0; text-wrap: balance; }
-.qnow { grid-column: 2; font-size: 13.5px; color: var(--muted); }
+.qnow { margin: 0; font-size: 13.5px; color: var(--muted); }
 .qnow b { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); font-weight: 500; margin-right: 6px; }
 ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .ref { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -88,6 +88,7 @@ ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid 
 .st-toread { color: var(--muted); background: var(--panel); }
 .st-read { color: var(--warn); background: var(--warn-soft); }
 .st-tried { color: var(--ok); background: var(--ok-soft); }
+.empty { margin-top: 28px; color: var(--muted); }
 .add { display: inline-block; margin-top: 40px; font-size: 13.5px; color: var(--muted); text-decoration: none; border-bottom: 1px dashed var(--line-strong); }
 .add:hover { color: var(--ink); border-color: var(--ink); }
 
@@ -120,7 +121,6 @@ ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid 
   .wrap { padding-block: 28px 72px; }
   .ref { grid-template-columns: 26px minmax(0, 1fr); }
   .ref .st { grid-column: 2; justify-self: start; margin-top: 6px; }
-  .qh { grid-template-columns: 26px minmax(0, 1fr); }
   .qt { font-size: 19px; }
   .le { grid-template-columns: minmax(0, 1fr); }
   .board { grid-template-columns: repeat(4, minmax(230px, 78vw)); }
@@ -131,93 +131,106 @@ ol.refs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid 
 <div class="wrap" id="wrap">
   <header class="top">
     <div class="kicker"><span>Research · XLeRobot home lab</span><a href="../index.html">dhruvah.github.io</a></div>
-    <h1>Four questions about a <em>low-cost</em> home robot.</h1>
-    <p class="sub">What I'm trying to find out, the papers behind each question, and what happened when I tried it on the robot.</p>
+    <h1>Research on a <em>low-cost</em> home robot.</h1>
+    <p class="sub">Projects on the robot, and the map of robotics they draw on.</p>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
 </div>
 
 <script>
-/* ── data. status: toread · read · tried ── */
-const QS = [
-  { id: "Q1", c: "var(--q1)", t: "Can a cheap arm's digital twin match reality to within a centimetre?", now: "Front camera calibrated (f = 557 px). Wrist camera next." },
-  { id: "Q2", c: "var(--q2)", t: "Can it map the house and patrol it with off-the-shelf navigation?", now: "Blocked: the wheels don't answer." },
-  { id: "Q3", c: "var(--q3)", t: "What's the shortest path from scripted moves to a useful learned policy?", now: "Choosing the first task. Studying ENPIRE's self-improvement loop." },
-  { id: "Q4", c: "var(--q4)", t: "Can a learned 3D world model of our room train policies that work for real?", now: "Reading." },
+/* ── data. status: toread · read · tried. AREAS follow the field map (reference); papers sit under an area; PROJECTS are the main work and draw on several areas. ── */
+const PROJECTS = [];
+
+const AREAS = [
+  { id: "perception", n: "Perception", c: "#D0453F", now: "Front camera calibrated (f = 557 px). Wrist camera next." },
+  { id: "kin", n: "Kinematics & dynamics", c: "#B0662A", now: "" },
+  { id: "control", n: "Control", c: "#9A7B1C", now: "" },
+  { id: "planning", n: "Planning", c: "#3B82C4", now: "Blocked: the wheels don't answer." },
+  { id: "hardware", n: "Hardware", c: "#7D857F", now: "" },
+  { id: "sim", n: "Simulation", c: "#2F9E6E", now: "" },
+  { id: "learning", n: "Robot learning", c: "#C98A1C", now: "" },
+  { id: "data", n: "Data & scale", c: "#1E9AA8", now: "" },
+  { id: "agents", n: "Agent-driven robotics", c: "#C2549A", now: "Plan drafted: ENPIRE's loop on the twin first." },
+  { id: "wm", n: "World models", c: "#8A63D2", now: "Reading." },
 ];
 
 const PAPERS = [
-  { q: "Q1", s: "tried", t: "Interactive camera calibration", a: "OpenCV docs", y: "", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", w: "The tool that finally got the front lens to converge." },
-  { q: "Q1", s: "toread", t: "A flexible new technique for camera calibration", a: "Zhang", y: "2000", v: "TPAMI", url: "https://doi.org/10.1109/34.888718", w: "The method behind every board-based lens calibration." },
-  { q: "Q1", s: "toread", t: "A new technique for fully autonomous and efficient 3D robotics hand/eye calibration", a: "Tsai, Lenz", y: "1989", v: "T-RA", url: "https://doi.org/10.1109/70.34770", w: "Classic hand-eye solver; next step for the wrist camera." },
-  { q: "Q1", s: "toread", t: "Robot sensor calibration: solving AX = XB on the Euclidean group", a: "Park, Martin", y: "1994", v: "T-RA", url: "https://doi.org/10.1109/70.326576", w: "The cleaner formulation of the same hand-eye problem." },
-  { q: "Q1", s: "toread", t: "Automatic generation and detection of highly reliable fiducial markers under occlusion", a: "Garrido-Jurado et al.", y: "2014", v: "Pattern Recognition", url: "https://doi.org/10.1016/j.patcog.2014.01.005", w: "ArUco markers, the dots on our ChArUco board." },
-  { q: "Q1", s: "toread", t: "MuJoCo: A physics engine for model-based control", a: "Todorov, Erez, Tassa", y: "2012", v: "IROS", url: "https://doi.org/10.1109/IROS.2012.6386109", w: "The simulator our twin runs on." },
-  { q: "Q1", s: "toread", t: "Domain randomization for transferring deep neural networks from simulation to the real world", a: "Tobin et al.", y: "2017", v: "IROS", url: "https://arxiv.org/abs/1703.06907", w: "The other way to close the sim-to-real gap: vary the sim instead of matching it." },
+  { area: "perception", s: "tried", t: "Interactive camera calibration", a: "OpenCV docs", y: "", url: "https://docs.opencv.org/4.x/d7/d21/tutorial_interactive_calibration.html", w: "The tool that finally got the front lens to converge." },
+  { area: "perception", s: "toread", t: "A flexible new technique for camera calibration", a: "Zhang", y: "2000", v: "TPAMI", url: "https://doi.org/10.1109/34.888718", w: "The method behind every board-based lens calibration." },
+  { area: "perception", s: "toread", t: "A new technique for fully autonomous and efficient 3D robotics hand/eye calibration", a: "Tsai, Lenz", y: "1989", v: "T-RA", url: "https://doi.org/10.1109/70.34770", w: "Classic hand-eye solver; next step for the wrist camera." },
+  { area: "perception", s: "toread", t: "Robot sensor calibration: solving AX = XB on the Euclidean group", a: "Park, Martin", y: "1994", v: "T-RA", url: "https://doi.org/10.1109/70.326576", w: "The cleaner formulation of the same hand-eye problem." },
+  { area: "perception", s: "toread", t: "Automatic generation and detection of highly reliable fiducial markers under occlusion", a: "Garrido-Jurado et al.", y: "2014", v: "Pattern Recognition", url: "https://doi.org/10.1016/j.patcog.2014.01.005", w: "ArUco markers, the dots on our ChArUco board." },
+  { area: "sim", s: "toread", t: "MuJoCo: A physics engine for model-based control", a: "Todorov, Erez, Tassa", y: "2012", v: "IROS", url: "https://doi.org/10.1109/IROS.2012.6386109", w: "The simulator our twin runs on." },
+  { area: "sim", s: "toread", t: "Domain randomization for transferring deep neural networks from simulation to the real world", a: "Tobin et al.", y: "2017", v: "IROS", url: "https://arxiv.org/abs/1703.06907", w: "The other way to close the sim-to-real gap: vary the sim instead of matching it." },
 
-  { q: "Q2", s: "toread", t: "The Marathon 2: A Navigation System", a: "Macenski et al.", y: "2020", v: "IROS", url: "https://arxiv.org/abs/2003.00368", w: "The Nav2 paper." },
-  { q: "Q2", s: "toread", t: "SLAM Toolbox: SLAM for the dynamic world", a: "Macenski, Jambrecic", y: "2021", v: "JOSS", url: "https://doi.org/10.21105/joss.02783", w: "Builds the house map from a 2D lidar." },
-  { q: "Q2", s: "toread", t: "Monte Carlo localization: efficient position estimation for mobile robots", a: "Fox, Burgard, Dellaert, Thrun", y: "1999", v: "AAAI", url: "", w: "AMCL: localising inside a saved map." },
+  { area: "planning", s: "toread", t: "The Marathon 2: A Navigation System", a: "Macenski et al.", y: "2020", v: "IROS", url: "https://arxiv.org/abs/2003.00368", w: "The Nav2 paper." },
+  { area: "planning", s: "toread", t: "SLAM Toolbox: SLAM for the dynamic world", a: "Macenski, Jambrecic", y: "2021", v: "JOSS", url: "https://doi.org/10.21105/joss.02783", w: "Builds the house map from a 2D lidar." },
+  { area: "planning", s: "toread", t: "Monte Carlo localization: efficient position estimation for mobile robots", a: "Fox, Burgard, Dellaert, Thrun", y: "1999", v: "AAAI", url: "", w: "AMCL: localising inside a saved map." },
 
-  { q: "Q3", s: "tried", t: "Learning fine-grained bimanual manipulation with low-cost hardware", a: "Zhao, Kumar, Levine, Finn", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2304.13705", w: "ACT. Trained it on the pen task.", tried: "../projects/home-desk-cleanup.html" },
-  { q: "Q3", s: "tried", t: "Diffusion Policy: visuomotor policy learning via action diffusion", a: "Chi et al.", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2303.04137", w: "Compared against ACT on the pen task.", tried: "../projects/home-desk-cleanup.html" },
-  { q: "Q3", s: "tried", t: "SmolVLA: a vision-language-action model for affordable and efficient robotics", a: "Shukor et al.", y: "2025", v: "arXiv", url: "https://arxiv.org/abs/2506.01844", w: "Small VLA built for SO-101 class arms. Tried on the pen task.", tried: "../projects/home-desk-cleanup.html" },
-  { q: "Q3", s: "tried", t: "LeRobot 0.7.0", a: "Hugging Face", y: "2026", v: "release", url: "https://github.com/huggingface/lerobot", w: "Upgraded. Its policy server runs a policy on a remote GPU." },
-  { q: "Q3", s: "read", t: "ENPIRE: agentic robot policy self-improvement in the real world", a: "NVIDIA, CMU, UC Berkeley", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2606.19980", w: "Coding agents improve a real robot's policy by trial and error: auto reset, verify, retrain. Close to what we already do with Claude and Codex.", tried: "https://www.youtube.com/watch?v=BneHeMDaynI", triedLabel: "Watched the interview" },
-  { q: "Q3", s: "toread", t: "SimEX: simulation-integrated robotics autoresearch", a: "", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2609.38982", w: "The same loop, run in simulation." },
-  { q: "Q3", s: "toread", t: "π0: a vision-language-action flow model for general robot control", a: "Black et al.", y: "2024", v: "arXiv", url: "https://arxiv.org/abs/2410.24164", w: "Where generalist policies are heading." },
+  { area: "learning", s: "tried", t: "Learning fine-grained bimanual manipulation with low-cost hardware", a: "Zhao, Kumar, Levine, Finn", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2304.13705", w: "ACT. Trained it on the pen task.", tried: "../projects/home-desk-cleanup.html" },
+  { area: "learning", s: "tried", t: "Diffusion Policy: visuomotor policy learning via action diffusion", a: "Chi et al.", y: "2023", v: "RSS", url: "https://arxiv.org/abs/2303.04137", w: "Compared against ACT on the pen task.", tried: "../projects/home-desk-cleanup.html" },
+  { area: "learning", s: "tried", t: "SmolVLA: a vision-language-action model for affordable and efficient robotics", a: "Shukor et al.", y: "2025", v: "arXiv", url: "https://arxiv.org/abs/2506.01844", w: "Small VLA built for SO-101 class arms. Tried on the pen task.", tried: "../projects/home-desk-cleanup.html" },
+  { area: "data", s: "tried", t: "LeRobot 0.7.0", a: "Hugging Face", y: "2026", v: "release", url: "https://github.com/huggingface/lerobot", w: "Upgraded. Its policy server runs a policy on a remote GPU." },
+  { area: "agents", s: "read", t: "ENPIRE: agentic robot policy self-improvement in the real world", a: "NVIDIA, CMU, UC Berkeley", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2606.19980", w: "Coding agents improve a real robot's policy by trial and error: auto reset, verify, retrain. Close to what we already do with Claude and Codex.", tried: "https://www.youtube.com/watch?v=BneHeMDaynI", triedLabel: "Watched the interview" },
+  { area: "agents", s: "toread", t: "SimEX: simulation-integrated robotics autoresearch", a: "", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2609.38982", w: "The same loop, run in simulation." },
+  { area: "learning", s: "toread", t: "π0: a vision-language-action flow model for general robot control", a: "Black et al.", y: "2024", v: "arXiv", url: "https://arxiv.org/abs/2410.24164", w: "Where generalist policies are heading." },
 
-  { q: "Q4", s: "toread", t: "Hybrid particle-voxel dynamics for multimodal 3D world simulation", a: "Wang et al.", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2611.04492", w: "Trains SO-101 policies inside a learned 3D world model. The inspiration for Q4." },
-  { q: "Q4", s: "toread", t: "3D Gaussian Splatting for real-time radiance field rendering", a: "Kerbl et al.", y: "2023", v: "SIGGRAPH", url: "https://arxiv.org/abs/2308.04079", w: "The scene representation that world model builds on." },
-  { q: "Q4", s: "toread", t: "World Models", a: "Ha, Schmidhuber", y: "2018", v: "arXiv", url: "https://arxiv.org/abs/1803.10122", w: "The original idea: learn a model, train inside it." },
+  { area: "wm", s: "toread", t: "Hybrid particle-voxel dynamics for multimodal 3D world simulation", a: "Wang et al.", y: "2026", v: "arXiv", url: "https://arxiv.org/abs/2611.04492", w: "Trains SO-101 policies inside a learned 3D world model. The paper that started this area for us." },
+  { area: "wm", s: "toread", t: "3D Gaussian Splatting for real-time radiance field rendering", a: "Kerbl et al.", y: "2023", v: "SIGGRAPH", url: "https://arxiv.org/abs/2308.04079", w: "The scene representation that world model builds on." },
+  { area: "wm", s: "toread", t: "World Models", a: "Ha, Schmidhuber", y: "2018", v: "arXiv", url: "https://arxiv.org/abs/1803.10122", w: "The original idea: learn a model, train inside it." },
 ];
 
 const LOG = [
-  { d: "2026-12-01", q: "Q3", t: "Watched the ENPIRE interview", r: "Agents improving policies on real robots. We already have the agents; we lack automatic reset and verification.", from: "ENPIRE: agentic robot policy self-improvement in the real world" },
-  { d: "2026-11-30", q: "Q1", t: "Front lens calibration", r: "f = 557 px, error 0.31 px. The twin had guessed 313.", from: "Interactive camera calibration" },
-  { d: "2026-11-26", q: "Q3", t: "Upgraded to LeRobot 0.7.0", r: "New servo bus reads both arms.", from: "LeRobot 0.7.0" },
-  { d: "2026-11-24", q: "", t: "Safety review fixes", r: "Motion now needs me present; sim runs are verified, not assumed." },
-  { d: "2026-11-13", q: "Q3", t: "Xbox thumbstick, overnight", r: "First menu move at 00:52. A later 8/8 was fake: the arm pressed buttons. Cause: calibration.", link: "../projects/home-xbox-overnight.html" },
-  { d: "2026-11-12", q: "Q2", t: "Servo bus survey", r: "Only the arms answer. Wheels and head are silent." },
-  { d: "2026-11-05", q: "Q1", t: "First move + digital twin", r: "Live MuJoCo mirror in the dashboard.", from: "MuJoCo: A physics engine for model-based control" },
+  { d: "2026-12-01", area: "agents", t: "Watched the ENPIRE interview", r: "Agents improving policies on real robots. We already have the agents; we lack automatic reset and verification.", from: "ENPIRE: agentic robot policy self-improvement in the real world" },
+  { d: "2026-11-30", area: "perception", t: "Front lens calibration", r: "f = 557 px, error 0.31 px. The twin had guessed 313.", from: "Interactive camera calibration" },
+  { d: "2026-11-26", area: "data", t: "Upgraded to LeRobot 0.7.0", r: "New servo bus reads both arms.", from: "LeRobot 0.7.0" },
+  { d: "2026-11-24", area: "", t: "Safety review fixes", r: "Motion now needs me present; sim runs are verified, not assumed." },
+  { d: "2026-11-13", area: "control", t: "Xbox thumbstick, overnight", r: "First menu move at 00:52. A later 8/8 was fake: the arm pressed buttons. Cause: calibration.", link: "../projects/home-xbox-overnight.html" },
+  { d: "2026-11-12", area: "hardware", t: "Servo bus survey", r: "Only the arms answer. Wheels and head are silent." },
+  { d: "2026-11-05", area: "sim", t: "First move + digital twin", r: "Live MuJoCo mirror in the dashboard.", from: "MuJoCo: A physics engine for model-based control" },
 ];
 
 const COLS = [["todo", "To do"], ["doing", "Doing"], ["blocked", "Blocked"], ["done", "Done"]];
 const CARDS = [
-  { q: "Q1", c: "doing", t: "Wrist camera calibration + hand-eye", who: "both" },
-  { q: "Q1", c: "blocked", t: "Move overhead_top off the shared USB port", who: "Harsh" },
-  { q: "Q1", c: "todo", t: "Whole-body alignment", who: "both" },
-  { q: "Q1", c: "todo", t: "Overhead camera lenses", who: "both" },
-  { q: "Q1", c: "done", t: "Front camera lens calibration", who: "both" },
-  { q: "Q2", c: "blocked", t: "Wheel servo wiring and power", who: "Harsh" },
-  { q: "Q2", c: "todo", t: "Nav2 in sim", who: "Claude" },
-  { q: "Q2", c: "todo", t: "Pick a 2D lidar", who: "Harsh" },
-  { q: "Q3", c: "todo", t: "Pick the first task", who: "Harsh" },
-  { q: "Q3", c: "todo", t: "Find + reach above, in sim", who: "Claude" },
-  { q: "Q3", c: "todo", t: "Scope an ENPIRE-style loop on the twin", who: "both" },
-  { q: "Q3", c: "done", t: "LeRobot 0.7.0 upgrade", who: "Claude" },
-  { q: "Q4", c: "todo", t: "Read the world-model paper", who: "Harsh" },
-  { q: "", c: "blocked", t: "NVIDIA driver on the laptop", who: "Harsh" },
-  { q: "", c: "done", t: "Safety review fixes", who: "Claude" },
+  { area: "perception", c: "doing", t: "Wrist camera calibration + hand-eye", who: "both" },
+  { area: "hardware", c: "blocked", t: "Move overhead_top off the shared USB port", who: "Harsh" },
+  { area: "kin", c: "todo", t: "Whole-body alignment", who: "both" },
+  { area: "perception", c: "todo", t: "Overhead camera lenses", who: "both" },
+  { area: "perception", c: "done", t: "Front camera lens calibration", who: "both" },
+  { area: "hardware", c: "blocked", t: "Wheel servo wiring and power", who: "Harsh" },
+  { area: "planning", c: "todo", t: "Nav2 in sim", who: "Claude" },
+  { area: "hardware", c: "todo", t: "Pick a 2D lidar", who: "Harsh" },
+  { area: "learning", c: "todo", t: "Pick the first task", who: "Harsh" },
+  { area: "sim", c: "todo", t: "Find + reach above, in sim", who: "Claude" },
+  { area: "agents", c: "todo", t: "Scope an ENPIRE-style loop on the twin", who: "both" },
+  { area: "data", c: "done", t: "LeRobot 0.7.0 upgrade", who: "Claude" },
+  { area: "wm", c: "todo", t: "Read the world-model paper", who: "Harsh" },
+  { area: "hardware", c: "blocked", t: "NVIDIA driver on the laptop", who: "Harsh" },
+  { area: "", c: "done", t: "Safety review fixes", who: "Claude" },
 ];
 
 const INBOX = "https://claude.ai/artifact/Y1VEi3sKfnNxtP917JUorX";
 
 /* ── render ── */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const qc = id => (QS.find(q => q.id === id) || { c: "var(--q0)" }).c;
+const ar = id => AREAS.find(a => a.id === id) || { n: "platform", c: "var(--q0)" };
 const SL = { toread: "to read", read: "read", tried: "tried" };
 const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 let pf = "all";
 
-function papers() {
+function projects() {
+  if (!PROJECTS.length) return `<p class="empty">No projects yet. They'll go here, each drawing on several areas of the <a href="#map">map</a>.</p>`;
+  return "";
+}
+
+function map() {
   let n = 0;
   return `<div class="filters" id="pf">${[["all", "All"], ["toread", "To read"], ["read", "Read"], ["tried", "Tried on robot"]].map(([k, l]) => `<button type="button" class="f" data-f="${k}" aria-pressed="${pf === k}">${l}</button>`).join("")}</div>` +
-  QS.map(q => {
-    const ps = PAPERS.filter(p => p.q === q.id && (pf === "all" || p.s === pf));
-    return `<section class="q">
-      <div class="qh"><span class="qid" style="color:${q.c}">${q.id}</span><h2 class="qt">${esc(q.t)}</h2><p class="qnow"><b>Now</b>${esc(q.now)}</p></div>
+  AREAS.filter(q => PAPERS.some(p => p.area === q.id)).map(q => {
+    const ps = PAPERS.filter(p => p.area === q.id && (pf === "all" || p.s === pf));
+    return `<section class="q" style="--qc:${q.c}">
+      <div class="qh"><h2 class="qt">${esc(q.n)}</h2>${q.now ? `<p class="qnow"><b>Now</b>${esc(q.now)}</p>` : ""}</div>
       ${ps.length ? `<ol class="refs">${ps.map(p => `<li class="ref">
         <span class="rn">[${++n}]</span>
         <div><div class="rt">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t)}</div>
@@ -230,28 +243,29 @@ function papers() {
 
 function log() {
   return `<ul class="log">${LOG.map(e => `<li class="le"><span class="ld">${fmt(e.d)}</span><div>
-    <div class="lt">${e.link ? `<a href="${e.link}">${esc(e.t)}</a>` : esc(e.t)}${e.q ? `<span class="qtag" style="color:${qc(e.q)}">${e.q}</span>` : `<span class="qtag" style="color:var(--q0)">platform</span>`}</div>
+    <div class="lt">${e.link ? `<a href="${e.link}">${esc(e.t)}</a>` : esc(e.t)}<span class="qtag" style="color:${ar(e.area).c}">${esc(ar(e.area).n)}</span></div>
     <div class="lr">${esc(e.r)}</div>
-    ${e.from ? `<div class="lf">From: <a href="#papers">${esc(e.from)}</a></div>` : ""}</div></li>`).join("")}</ul>`;
+    ${e.from ? `<div class="lf">From: <a href="#map">${esc(e.from)}</a></div>` : ""}</div></li>`).join("")}</ul>`;
 }
 
 function board() {
   return `<div class="boardwrap"><div class="board">${COLS.map(([k, l]) => {
     const cs = CARDS.filter(c => c.c === k);
     return `<section class="col" data-c="${k}"><div class="ch"><span>${l}</span><span class="n">${cs.length}</span></div>
-      ${cs.length ? cs.map(c => `<div class="card" style="--qc:${qc(c.q)}"><div class="t">${esc(c.t)}</div><div class="m"><span>${c.q || "platform"}</span><span>${esc(c.who)}</span></div></div>`).join("") : `<p class="none">Nothing here</p>`}</section>`;
+      ${cs.length ? cs.map(c => `<div class="card" style="--qc:${ar(c.area).c}"><div class="t">${esc(c.t)}</div><div class="m"><span>${esc(ar(c.area).n)}</span><span>${esc(c.who)}</span></div></div>`).join("") : `<p class="none">Nothing here</p>`}</section>`;
   }).join("")}</div></div>`;
 }
 
-const VIEWS = { papers, log, board };
-const LABELS = [["papers", "Papers"], ["log", "Log"], ["board", "Board"]];
+const VIEWS = { projects, map, log, board };
+const LABELS = [["projects", "Projects"], ["map", "Map"], ["log", "Log"], ["board", "Board"]];
 const THEMES = ["system", "light", "dark"];
 let theme = "system";
 try { theme = localStorage.getItem("xle-theme") || "system"; } catch {}
 
 function route() {
   let h = location.hash.slice(1);
-  if (!VIEWS[h]) h = "papers";
+  if (h === "papers") h = "map";
+  if (!VIEWS[h]) h = "projects";
   document.getElementById("tabs").innerHTML = LABELS.map(([k, l]) => `<a href="#${k}" ${k === h ? 'aria-current="page"' : ""}>${l}</a>`).join("") +
     `<span class="sp"></span><button type="button" id="th">${theme}</button>`;
   document.getElementById("wrap").classList.toggle("wide", h === "board");
